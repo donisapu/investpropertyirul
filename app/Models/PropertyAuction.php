@@ -122,6 +122,15 @@ class PropertyAuction extends Model
         return $this->hasOne(AuctionSettlement::class, 'property_auction_id')->latestOfMany();
     }
 
+    /**
+     * The latest settlement, locked for the running transaction. Not `settlement()->lockForUpdate()`:
+     * latestOfMany() joins a GROUP BY subquery, and PostgreSQL refuses FOR UPDATE on that.
+     */
+    public function lockSettlement(): ?AuctionSettlement
+    {
+        return AuctionSettlement::where('property_auction_id', $this->id)->latest('id')->lockForUpdate()->first();
+    }
+
     public function winnerBid()
     {
         return $this->belongsTo(AuctionBid::class, 'winner_bid_id');

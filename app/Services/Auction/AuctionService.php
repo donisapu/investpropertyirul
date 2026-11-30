@@ -222,7 +222,7 @@ class AuctionService
     {
         return DB::transaction(function () use ($auctionId) {
             $auction = PropertyAuction::lockForUpdate()->find($auctionId);
-            $settlement = $auction?->settlement()->lockForUpdate()->first();
+            $settlement = $auction?->lockSettlement();
 
             if ($auction?->status !== 'awaiting_payment' || $settlement?->status !== AuctionSettlement::PENDING || $settlement->due_at->isFuture()) {
                 return false;
@@ -284,7 +284,7 @@ class AuctionService
     {
         DB::transaction(function () use ($auction, $admin, $note) {
             $auction = PropertyAuction::lockForUpdate()->find($auction->id);
-            $settlement = $auction->settlement()->lockForUpdate()->first();
+            $settlement = $auction->lockSettlement();
 
             if ($auction->status !== 'awaiting_payment' || $settlement?->status !== AuctionSettlement::PENDING) {
                 throw new AuctionRejected('Lelang ini tidak sedang menunggu pelunasan.');
@@ -299,7 +299,7 @@ class AuctionService
     {
         DB::transaction(function () use ($auction, $days) {
             $auction = PropertyAuction::lockForUpdate()->find($auction->id);
-            $settlement = $auction->settlement()->lockForUpdate()->first();
+            $settlement = $auction->lockSettlement();
 
             if ($auction->status !== 'awaiting_payment' || $settlement?->status !== AuctionSettlement::PENDING) {
                 throw new AuctionRejected('Lelang ini tidak sedang menunggu pelunasan.');

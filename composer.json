@@ -55,7 +55,9 @@
         ],
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi"
-        ]
+        ],
+        "test": "pest",
+        "test:pgsql": "pest -c phpunit.pgsql.xml"
     },
     "extra": {
         "laravel": {
