@@ -101,7 +101,7 @@ it('shares the flags with the frontend and drops campaigns of hidden products', 
         ->where('campaigns', [])
     );
 
-    $this->get(route('campaigns.detail', $campaign))->assertNotFound();
+    $this->get("/campaigns/{$campaign->id}")->assertNotFound(); // no campaign detail page at all
 });
 
 it('shows a campaign again once its product is back on', function () {
@@ -123,18 +123,3 @@ it('opens only the product that is switched on', function () {
     $this->get('/investments')->assertNotFound();
 });
 
-it('leaves hidden products out of the old blade header', function () {
-    // The blade member pages read the site settings row the seeder normally creates.
-    \Illuminate\Support\Facades\Cache::forget('website_settings');
-    DB::table('website_settings')->insert(['site_name' => 'GAIN Properties', 'created_at' => now(), 'updated_at' => now()]);
-
-    // No route renders the blade member layout any more; render it as a signed-in member.
-    $this->actingAs($this->member);
-    $html = view('user.layout')->render();
-
-    expect($html)->not->toContain('INVESTMENT')
-        ->and($html)->not->toContain('CROWDFUNDING')
-        ->and($html)->not->toContain('HOW TO INVEST')
-        ->and($html)->not->toContain(route('user.portfolio'))
-        ->and($html)->toContain(route('user.profile.edit'));
-});

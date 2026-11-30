@@ -14,7 +14,6 @@ use App\Http\Controllers\Admin\PropertyCrowdfundingController;
 use App\Http\Controllers\Admin\PropertyFinancialsController;
 use App\Http\Controllers\Admin\PropertyInvestmentController;
 use App\Http\Controllers\Admin\SellRequestController;
-use App\Http\Controllers\Admin\VillaController;
 use App\Http\Controllers\Admin\AdminWithdrawalController as AdminWithdrawalController;
 use App\Http\Controllers\Admin\WithdrawalSettingController;
 use App\Http\Controllers\Admin\WebsiteSettingController;
@@ -25,7 +24,6 @@ use App\Http\Controllers\PublicCrowdfundingController;
 use App\Http\Controllers\AuctionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\PublicCampaignController;
 use App\Http\Controllers\PublicProjectController;
 use App\Http\Controllers\PublicPropertyController;
 use App\Http\Controllers\User\BidController;
@@ -83,15 +81,12 @@ Route::get('/', function () {
         'sliders' => $sliders,
         'campaigns' => $campaign,
         'villa' => \App\Models\Properties::where('property_name', 'Nusa Dua Ocean Breeze')->first(),
-        'laravelVersion' => Illuminate\Foundation\Application::VERSION,
-        'phpVersion' => PHP_VERSION,
     ]);
 });
 
-// Public villa detail (example)
-Route::get('/villa/{slug}', [VillaController::class, 'show'])->name('villa.show');
+// The old hardcoded example villa page; its listings live under Property for Sale now.
+Route::permanentRedirect('/villa/{slug}', '/property-for-sale');
 
-Route::get('/campaigns/{campaign}', [PublicCampaignController::class, 'show'])->name('campaigns.detail');
 
 Route::get('/properties/{property}', [PublicPropertyController::class, 'show'])->name('property.show')->where('property', '[0-9]+');
 Route::get('/projects/{slug}', [PublicProjectController::class, 'show'])->name('project.show');
