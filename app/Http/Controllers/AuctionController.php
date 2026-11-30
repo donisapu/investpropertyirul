@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\Public\AuctionCardResource;
+use App\Http\Resources\Public\AuctionDetailResource;
 use App\Models\PropertyAuction;
+use App\Models\WebsiteSetting;
 use App\Services\Auction\AuctionRejected;
 use App\Services\Auction\AuctionService;
 use App\Services\WhatsApp\FollowUpLink;
 use App\Support\Features;
-use App\Models\WebsiteSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -16,30 +18,30 @@ class AuctionController extends Controller
 {
     public function index()
     {
-        $auctions = PropertyAuction::with(['property', 'property.images'])
-            ->whereNotIn('status', ['draft', 'cancelled'])
-            ->orderBy('date_start', 'asc')
-            ->paginate(9);
-
-        $settings = WebsiteSetting::getSettings();
+        $auctions = PropertyAuction::with(['property.images'])
+            ->listed()
+            ->orderBy('date_start')
+            ->orderBy('id')
+            ->paginate(9)
+            ->through(fn (PropertyAuction $auction) => AuctionCardResource::make($auction)->resolve());
 
         return Inertia::render('Auctions/Index', [
             'auctions' => $auctions,
-            'settings' => $settings
+            'settings' => WebsiteSetting::getSettings(),
         ]);
     }
 
     public function show($id, AuctionService $auctions, FollowUpLink $whatsapp)
     {
         // Not bids.user: bidders stay anonymous on the public page (C22, see participation.bids).
-        $auction = PropertyAuction::with(['property', 'property.images', 'property.documents'])
-            ->where('status', '!=', 'draft')
+        $auction = PropertyAuction::with(['property.images', 'property.documents'])
+            ->publiclyVisible()
             ->findOrFail($id);
 
         $settings = WebsiteSetting::getSettings();
 
         return Inertia::render('Auctions/Show', [
-            'auction' => $auction,
+            'auction' => AuctionDetailResource::make($auction)->resolve(),
             'settings' => $settings,
             // Online auctions off: joining goes over WhatsApp (AuctionPanel turns the open states
             // into an inquiry); a deposit or win from before the switch still shows and settles.

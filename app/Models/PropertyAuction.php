@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -26,6 +27,12 @@ class PropertyAuction extends Model
 
     /** The auction has ended: no more deposits or bids. */
     public const ENDED_STATUSES = ['closed', 'awaiting_payment', 'completed', 'no_winner', 'defaulted', 'cancelled'];
+
+    /** Open to buyers: listed for sale, takes deposits (until the cut-off) and bids. */
+    public const OPEN_STATUSES = ['upcoming', 'active'];
+
+    /** Left out of the /auctions list; a cancelled auction still opens from a direct link. */
+    public const UNLISTED_STATUSES = ['draft', 'cancelled'];
 
     public const MIN_DEPOSIT_PERCENT = 5;
 
@@ -73,6 +80,23 @@ class PropertyAuction extends Model
         return self::TYPES[$this->type] ?? (string) $this->type;
     }
 
+    public function scopeOpenToBuyers(Builder $query): Builder
+    {
+        return $query->whereIn('status', self::OPEN_STATUSES);
+    }
+
+    /** On the /auctions list: running, upcoming and finished auctions. */
+    public function scopeListed(Builder $query): Builder
+    {
+        return $query->whereNotIn('status', self::UNLISTED_STATUSES);
+    }
+
+    /** Any public page; drafts are never shown. */
+    public function scopePubliclyVisible(Builder $query): Builder
+    {
+        return $query->where('status', '!=', 'draft');
+    }
+
     public function isCessie(): bool
     {
         return $this->type === self::TYPE_CESSIE;
@@ -117,7 +141,7 @@ class PropertyAuction extends Model
     /** Deposits are taken while the auction is upcoming or running, until the cut-off (C4). */
     public function acceptsDeposits(): bool
     {
-        return in_array($this->status, ['upcoming', 'active'], true)
+        return in_array($this->status, self::OPEN_STATUSES, true)
             && $this->deposit_percent > 0
             && now()->lt($this->depositDeadline());
     }

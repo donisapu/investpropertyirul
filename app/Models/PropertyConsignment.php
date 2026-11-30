@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -30,6 +31,12 @@ class PropertyConsignment extends Model
     public function bookings()
     {
         return $this->hasMany(SaleBooking::class);
+    }
+
+    /** On the public sale list. */
+    public function scopeForSale(Builder $query): Builder
+    {
+        return $query->where('status', 'active');
     }
 
     public function acceptsBooking(): bool

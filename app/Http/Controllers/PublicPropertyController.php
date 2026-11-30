@@ -19,7 +19,7 @@ class PublicPropertyController extends Controller
             return redirect()->route('property-for-sale.show', $listing->id);
         }
 
-        $auction = PropertyAuction::where('property_id', $property->id)->whereIn('status', ['upcoming', 'active'])->latest('id')->first();
+        $auction = PropertyAuction::where('property_id', $property->id)->openToBuyers()->latest('id')->first();
         if ($auction) {
             return redirect()->route('auctions.show', $auction->id);
         }

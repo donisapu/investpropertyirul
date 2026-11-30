@@ -423,9 +423,9 @@ export default function PropertyForSale({ properties, settings, propertyTypes = 
                                             ) : (
                                                 <Tag size={12} />
                                             )}
-                                            {prop.cek === "auction"
+                                            {prop.auction_type === "auction"
                                                 ? "Lelang Terbuka"
-                                                : prop.cek === "cessie"
+                                                : prop.auction_type === "cessie"
                                                   ? "Cessie"
                                                   : "Jual Langsung"}
                                         </div>

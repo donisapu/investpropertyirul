@@ -99,5 +99,5 @@ it('gives the public pages the value and the label', function () {
         ->assertInertia(fn (Assert $page) => $page->where('auctions.data.0.type', 'cessie')->where('auctions.data.0.type_label', 'Cessie'));
 
     $this->get(route('property-for-sale.index', ['category' => 'auction']))->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->where('properties.data.0.cek', 'cessie')->where('properties.data.0.ownership', 'Auction / Cessie'));
+        ->assertInertia(fn (Assert $page) => $page->where('properties.data.0.auction_type', 'cessie')->where('properties.data.0.ownership', 'Auction / Cessie'));
 });
