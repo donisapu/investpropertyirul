@@ -3,27 +3,23 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Providers\RouteServiceProvider;
+use App\Support\AfterSignIn;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
-use Illuminate\Http\RedirectResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class VerifyEmailController extends Controller
 {
-    /**
-     * Mark the authenticated user's email address as verified.
-     */
-    public function __invoke(EmailVerificationRequest $request): RedirectResponse
-{
-    $user = $request->user();
+    public function __invoke(EmailVerificationRequest $request): Response
+    {
+        $user = $request->user();
 
-    if (!$user->hasVerifiedEmail()) {
         if ($user->markEmailAsVerified()) {
             event(new Verified($user));
         }
+
+        session()->flash('success', 'Email berhasil diverifikasi.');
+
+        return AfterSignIn::redirect($user);
     }
-
-    return redirect($user->redirectTo() . '?verified=1');
-}
-
 }

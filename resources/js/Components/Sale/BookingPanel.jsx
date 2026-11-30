@@ -110,9 +110,9 @@ export default function BookingPanel({ booking, consignmentId, whatsappUrl }) {
                         </button>
                     )}
                     {booking.viewer === "guest" && (
-                        <a href={route("property-for-sale.book.login", consignmentId)} className={primary}>
+                        <Link href={route("property-for-sale.book.login", consignmentId)} className={primary}>
                             <LogIn size={18} aria-hidden="true" /> Masuk untuk Booking
-                        </a>
+                        </Link>
                     )}
                     {booking.viewer === "unverified" && (
                         <Notice tone="warn" icon={TriangleAlert} title="Verifikasi email dulu">

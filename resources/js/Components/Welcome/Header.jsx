@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { route } from "ziggy-js";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { visibleItems } from "@/lib/features";
+import { logoUrl, siteName as brandName } from "@/lib/brand";
 
 /*
  * Header — mengikuti mockup Figma (export Pencil).
@@ -82,13 +83,8 @@ export default function Header() {
         };
     }, []);
 
-    const logoSrc = settings?.logo
-        ? settings.logo.startsWith("http") || settings.logo.startsWith("/")
-            ? settings.logo
-            : `/storage/${settings.logo}`
-        : null;
-
-    const siteName = settings?.site_name || "Gain Properties";
+    const logoSrc = logoUrl(settings);
+    const siteName = brandName(settings);
 
     const isActive = (item) => {
         const href = item.href ?? "";
@@ -182,12 +178,12 @@ export default function Header() {
                             )}
                         </div>
                     ) : (
-                        <a
+                        <Link
                             href={safeRoute("login")}
                             className="rounded-[40px] bg-ink px-[23px] py-4 text-[15px] font-semibold leading-6 text-cream xl:text-[16px] transition-colors hover:bg-ink-soft"
                         >
                             My Account
-                        </a>
+                        </Link>
                     )}
                 </div>
 

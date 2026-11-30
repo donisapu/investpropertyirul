@@ -22,8 +22,7 @@ use App\Http\Controllers\PublicInvestmentController;
 use App\Http\Controllers\PublicPropertyConsignmentController;
 use App\Http\Controllers\PublicCrowdfundingController;
 use App\Http\Controllers\AuctionController;
-use App\Http\Controllers\Auth\RegisteredUserController;
-use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Auth\CompleteProfileController;
 use App\Http\Controllers\PublicProjectController;
 use App\Http\Controllers\PublicPropertyController;
 use App\Http\Controllers\User\BidController;
@@ -325,12 +324,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
 });
 
 Route::prefix('user')->name('user.')->middleware(['auth', 'role:user', 'verified'])->group(function () {
-    // Completion
-    Route::get('/email-verification', [RegisteredUserController::class, 'email'])->name('email.verification');
-    Route::get('/email-verify', [RegisteredUserController::class, 'email_verify'])->name('email.verify');
-    Route::get('/complete-profile', [RegisteredUserController::class, 'profile'])->name('complete.profile');
-    Route::post('/update-profile', [RegisteredUserController::class, 'profile_update'])->name('update.profile');
-    Route::get('/user-profile', [ProfileController::class, 'edit'])->name('profile');
+    // Name and WhatsApp number, asked once after sign-up.
+    Route::get('/complete-profile', [CompleteProfileController::class, 'edit'])->name('complete.profile');
+    Route::post('/update-profile', [CompleteProfileController::class, 'update'])->name('update.profile');
 
     Route::get('/settings', [AccountController::class, 'index'])->name('profile.edit');
     Route::put('/settings/profile', [AccountController::class, 'updateProfile'])->name('profile.update');

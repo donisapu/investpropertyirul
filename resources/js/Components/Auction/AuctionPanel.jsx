@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { router, usePage } from "@inertiajs/react";
+import { Link, router, usePage } from "@inertiajs/react";
 import FollowUpWhatsApp from "@/Components/FollowUpWhatsApp";
 import {
     Ban,
@@ -207,9 +207,9 @@ function Panel({ p, auctionId, typeLabel, whatsappUrl }) {
                             <li>Bayar deposit paling lambat {dateTime(p.deposit_deadline)}.</li>
                         </ul>
                         {p.viewer === "guest" && (
-                            <a href={route("auctions.join", auctionId)} className={primary}>
+                            <Link href={route("auctions.join", auctionId)} className={primary}>
                                 <LogIn size={18} aria-hidden="true" /> Masuk untuk Bayar Deposit
-                            </a>
+                            </Link>
                         )}
                         {canAct && (
                             <button type="button" className={primary} onClick={() => setModal("deposit")}>

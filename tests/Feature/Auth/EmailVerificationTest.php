@@ -32,7 +32,7 @@ test('email can be verified', function () {
 
     Event::assertDispatched(Verified::class);
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
-    $response->assertRedirect(route('user.dashboard').'?verified=1');
+    $response->assertRedirect(route('user.dashboard'))->assertSessionHas('success', 'Email berhasil diverifikasi.');
 });
 
 test('email is not verified with invalid hash', function () {

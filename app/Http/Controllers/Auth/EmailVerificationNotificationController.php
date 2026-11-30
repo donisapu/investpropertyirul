@@ -3,18 +3,16 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\RedirectResponse;
+use App\Support\AfterSignIn;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class EmailVerificationNotificationController extends Controller
 {
-    /**
-     * Send a new email verification notification.
-     */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): Response
     {
         if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->intended($request->user()->redirectTo());
+            return AfterSignIn::redirect($request->user());
         }
 
         $request->user()->sendEmailVerificationNotification();

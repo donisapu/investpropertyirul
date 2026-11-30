@@ -3,73 +3,40 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\RegisterRequest;
+use App\Models\Role;
 use App\Models\User;
-use App\Models\UserRole;
+use App\Support\AfterSignIn;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class RegisteredUserController extends Controller
 {
-    /**
-     * Display the registration view.
-     */
-    public function create(): View
+    public function create(): Response
     {
-        return view('auth.register', ['title' => 'Register']);
+        return Inertia::render('Auth/Register', [
+            'minPassword' => RegisterRequest::MIN_PASSWORD,
+            'back' => AfterSignIn::pendingUrl(),
+        ]);
     }
 
-    /**
-     * Handle an incoming registration request.
-     *
-     * @throws \Illuminate\Validation\ValidationException
-     */
-    public function store(Request $request): RedirectResponse
+    /** A new member: verify the email next (the page they came from stays in the session). */
+    public function store(RegisterRequest $request): RedirectResponse
     {
-        $request->validate([
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
-            'password' => ['required', 'confirmed', 'min:8'],
-        ]);
+        $user = DB::transaction(function () use ($request) {
+            $user = User::create($request->only('email', 'password'));
+            $user->roles()->attach(Role::whereRaw('LOWER(name) = ?', ['user'])->firstOrFail());
 
-        $user = User::create([
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
-
-        UserRole::create([
-            'user_id' => $user->id,
-            'role_id' => 2,
-        ]);
+            return $user;
+        });
 
         event(new Registered($user));
         Auth::login($user);
 
         return redirect()->route('verification.notice');
-    }
-
-    public function email()
-    {
-        return view('auth.verify-email');
-    }
-
-    public function profile()
-    {
-        return view('auth.profile',['title'=> 'Profile Completion']);
-    }
-
-    public function profile_update(Request $request)
-    {
-        $user = User::findOrFail(Auth::user()->id);
-        $user->name = $request->name;
-        $user->phone = $request->phone;
-        $user->mother_name = $request->mother_name;
-        $user->gender = $request->gender;
-        $user->marital_status = $request->marital_status;
-        $user->birth_date = $request->birth_date;
-        $user->save();
-        return redirect()->route('user.dashboard');
     }
 }

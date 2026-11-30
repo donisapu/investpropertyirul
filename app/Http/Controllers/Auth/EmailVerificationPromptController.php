@@ -3,19 +3,22 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\RedirectResponse;
+use App\Support\AfterSignIn;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 class EmailVerificationPromptController extends Controller
 {
-    /**
-     * Display the email verification prompt.
-     */
-    public function __invoke(Request $request): RedirectResponse|View
+    public function __invoke(Request $request): Response
     {
-        return $request->user()->hasVerifiedEmail()
-            ? redirect()->intended($request->user()->redirectTo())
-            : view('auth.verify-email');
+        if ($request->user()->hasVerifiedEmail()) {
+            return AfterSignIn::redirect($request->user());
+        }
+
+        return Inertia::render('Auth/VerifyEmail', [
+            'email' => $request->user()->email,
+            'status' => $request->session()->get('status'),
+        ])->toResponse($request);
     }
 }

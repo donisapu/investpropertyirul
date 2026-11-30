@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Role;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -54,7 +53,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isProfileComplete(): bool
     {
-        return !empty($this->name) && !empty($this->phone);
+        return ! empty($this->name) && ! empty($this->phone);
     }
 
     public function hasRole(string $role): bool
@@ -62,17 +61,22 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->roles()->whereRaw('LOWER(name) = ?', [strtolower($role)])->exists();
     }
 
-    public function redirectTo()
+    /** A member must give their name and phone before booking or bidding. */
+    public function needsProfile(): bool
     {
-        if (!$this->isProfileComplete() && $this->hasRole('user')) {
-            return route('user.complete.profile');
-        }
+        return ! $this->isProfileComplete() && $this->hasRole('user');
+    }
 
-        if ($this->hasRole('admin')) {
-            return route('admin.dashboard');
-        }
+    /** The dashboard for this person's role. */
+    public function homeUrl(): string
+    {
+        return $this->hasRole('admin') ? route('admin.dashboard') : route('user.dashboard');
+    }
 
-        return route('user.dashboard');
+    /** Where to send this person when they have nowhere else to go. */
+    public function redirectTo(): string
+    {
+        return $this->needsProfile() ? route('user.complete.profile') : $this->homeUrl();
     }
 
     protected static function booted()
@@ -80,7 +84,7 @@ class User extends Authenticatable implements MustVerifyEmail
         static::created(function ($user) {
             $user->wallet()->create([
                 'balance' => 0,
-                'status' => 'ACTIVE'
+                'status' => 'ACTIVE',
             ]);
         });
     }
@@ -100,7 +104,9 @@ class User extends Authenticatable implements MustVerifyEmail
             })
             ->sum('amount');
 
-        if ($totalInvested == 0) return 0;
+        if ($totalInvested == 0) {
+            return 0;
+        }
 
         return ($totalProfit / $totalInvested) * 100;
     }
