@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PropertyType;
 use App\Models\PropertyConsignment;
 use App\Models\WebsiteSetting;
 use Illuminate\Http\Request;
@@ -128,8 +129,9 @@ class PublicPropertyConsignmentController extends Controller
         $settings = WebsiteSetting::getSettings();
 
         return Inertia::render('PropertyForSale/Index', [
-            'properties' => $paginatedData,
-            'settings'   => $settings,
+            'properties'    => $paginatedData,
+            'settings'      => $settings,
+            'propertyTypes' => PropertyType::options(),
         ]);
     }
 

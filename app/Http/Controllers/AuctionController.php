@@ -10,7 +10,6 @@ use App\Support\Features;
 use App\Models\WebsiteSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 class AuctionController extends Controller
@@ -21,15 +20,6 @@ class AuctionController extends Controller
             ->whereNotIn('status', ['draft', 'cancelled'])
             ->orderBy('date_start', 'asc')
             ->paginate(9);
-
-        $auctions->through(function ($auction) {
-            if ($auction->property && $auction->property->images) {
-                $auction->property->images->each(function ($image) {
-                    $image->image_url = Storage::url($image->image_url);
-                });
-            }
-            return $auction;
-        });
 
         $settings = WebsiteSetting::getSettings();
 
@@ -45,19 +35,6 @@ class AuctionController extends Controller
         $auction = PropertyAuction::with(['property', 'property.images', 'property.documents'])
             ->where('status', '!=', 'draft')
             ->findOrFail($id);
-
-        if ($auction->property) {
-            if ($auction->property->images) {
-                $auction->property->images->each(function ($image) {
-                    $image->image_url = Storage::url($image->image_url);
-                });
-            }
-            if ($auction->property->documents) {
-                $auction->property->documents->each(function ($document) {
-                    $document->document_url = Storage::url($document->document_url);
-                });
-            }
-        }
 
         $settings = WebsiteSetting::getSettings();
 

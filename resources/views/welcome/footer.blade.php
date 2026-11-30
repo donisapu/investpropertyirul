@@ -86,9 +86,6 @@
             <p class="text-[0.8rem]">
                 © {{ date('Y') }} {{ $setting->site_name }}. All rights reserved.
             </p>
-            <p class="text-[0.8rem]">
-                Laravel v{{ Illuminate\Foundation\Application::VERSION }} · PHP v{{ PHP_VERSION }}
-            </p>
         </div>
     </div>
 </footer>

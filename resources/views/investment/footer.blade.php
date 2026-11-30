@@ -87,9 +87,6 @@
             <p class="text-[0.8rem]">
                 © {{ date('Y') }} InvestProperti
             </p>
-            <p class="text-[0.8rem]">
-                Laravel v{{ Illuminate\Foundation\Application::VERSION }} · PHP v{{ PHP_VERSION }}
-            </p>
         </div>
     </div>
 </footer>

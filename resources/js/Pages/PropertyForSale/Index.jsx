@@ -21,13 +21,12 @@ import {
 } from "lucide-react";
 import PublicLayout from "@/Layouts/PublicLayout";
 
-export default function PropertyForSale({ properties, settings }) {
+export default function PropertyForSale({ properties, settings, propertyTypes = [] }) {
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search") || "",
         location: queryParams.get("location") || "",
         type: queryParams.get("type") || "",
-        bedroom: queryParams.get("bedroom") || "",
         min_price: queryParams.get("min_price") || "",
         max_price: queryParams.get("max_price") || "",
         listing_category: queryParams.get("listing_category") || "",
@@ -52,9 +51,9 @@ export default function PropertyForSale({ properties, settings }) {
             search: "",
             location: "",
             type: "",
-            bedroom: "",
             min_price: "",
             max_price: "",
+            listing_category: "",
         });
         router.get(route("property-for-sale.index"));
     };
@@ -269,13 +268,11 @@ export default function PropertyForSale({ properties, settings }) {
                                             className="w-full pl-11 pr-10 py-3.5 bg-cream-deep border border-gold-line rounded-2xl text-sm font-medium text-ink appearance-none outline-none transition-all focus:bg-cream focus:border-gold focus:ring-4 focus:ring-gold-line/40 cursor-pointer"
                                         >
                                             <option value="">Semua Tipe</option>
-                                            <option value="Villa">
-                                                Villa / Resort
-                                            </option>
-                                            <option value="Apartment">
-                                                Apartemen
-                                            </option>
-                                            <option value="House">Rumah</option>
+                                            {propertyTypes.map((option) => (
+                                                <option key={option.value} value={option.value}>
+                                                    {option.label}
+                                                </option>
+                                            ))}
                                         </select>
                                         <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none text-ink-soft">
                                             <ChevronDown size={16} />

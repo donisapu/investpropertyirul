@@ -79,7 +79,7 @@ export default function Auctions({ auctions }) {
                                 {/* Image */}
                                 <div className="relative h-48 bg-slate-200 overflow-hidden">
                                     <img 
-                                        src={auction.property?.images?.[0]?.image_url || `https://placehold.co/600x400?text=${encodeURIComponent(auction.property?.property_name || 'Property')}`} 
+                                        src={auction.property?.images?.[0]?.url || `https://placehold.co/600x400?text=${encodeURIComponent(auction.property?.property_name || 'Property')}`} 
                                         alt={auction.property?.property_name} 
                                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
                                     />

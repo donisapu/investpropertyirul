@@ -56,15 +56,9 @@
                         <div class="col-4">
                             <label for="" class="form-label">Property Type</label>
                             <select name="property_type" class="form-control" id="" @required(true)>
-                                <option value="Rumah" @if ($btn == 'edit' && $data->property_type == 'Rumah') selected @endif>Rumah</option>
-                                <option value="Apartemen" @if ($btn == 'edit' && $data->property_type == 'Apartemen') selected @endif>Apartemen
-                                </option>
-                                <option value="Kos" @if ($btn == 'edit' && $data->property_type == 'Kos') selected @endif>Kos</option>
-                                <option value="Restoran" @if ($btn == 'edit' && $data->property_type == 'Restoran') selected @endif>Restoran
-                                </option>
-                                <option value="Hotel" @if ($btn == 'edit' && $data->property_type == 'Hotel') selected @endif>Hotel</option>
-                                <option value="Ruko" @if ($btn == 'edit' && $data->property_type == 'Ruko') selected @endif>Ruko</option>
-                                <option value="Villa" @if ($btn == 'edit' && $data->property_type == 'Villa') selected @endif>Villa</option>
+                                @foreach (\App\Enums\PropertyType::cases() as $type)
+                                    <option value="{{ $type->value }}" @selected($btn == 'edit' && $data->property_type == $type->value)>{{ $type->label() }}</option>
+                                @endforeach
                             </select>
                         </div>
                     </div>

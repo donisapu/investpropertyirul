@@ -11,7 +11,7 @@ class PublicProjectController extends Controller
 {
     public function show(string $slug)
     {
-        $project = DeveloperProject::where('slug',$slug)->first();
+        $project = DeveloperProject::where('slug', $slug)->firstOrFail();
         $image   = DeveloperProjectImage::where('project_id',$project->id)->get();
         $partner = Partner::all();
         $settings = WebsiteSetting::getSettings();

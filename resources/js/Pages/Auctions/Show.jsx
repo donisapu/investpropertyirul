@@ -89,7 +89,7 @@ export default function Show({ auction, participation }) {
     // Use property images or fallback if empty
     const displayImages =
         property.images && property.images.length > 0
-            ? property.images.map((img) => img.image_url)
+            ? property.images.map((img) => img.url)
             : [
                   `https://placehold.co/800x600?text=${encodeURIComponent(property.property_name)}`,
               ];
@@ -128,7 +128,11 @@ export default function Show({ auction, participation }) {
     const hargaProperti = auction.open_bid;
     const hargaPasar = auction.market_value;
 
-    const perbedaanPersen = ((hargaProperti - hargaPasar) / hargaPasar) * 100;
+    // Market value is optional in admin; without it there is nothing to compare against.
+    const hasHargaPasar = Number(hargaPasar) > 0;
+    const perbedaanPersen = hasHargaPasar
+        ? ((hargaProperti - hargaPasar) / hargaPasar) * 100
+        : 0;
     const isDiBawahPasar = perbedaanPersen < 0;
     const warnaPersen = isDiBawahPasar ? "text-green-600" : "text-red-600";
     const labelPersen = isDiBawahPasar
@@ -159,12 +163,13 @@ export default function Show({ auction, participation }) {
                     <div className="lg:col-span-2 space-y-8">
                         {/* Gallery Section */}
                         <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-                            <div className="grid grid-cols-4 gap-4 h-[400px]">
+                            {/* grid-rows-1 = minmax(0,1fr): keeps a tall photo from stretching the row past the box. */}
+                            <div className="grid grid-cols-1 md:grid-cols-4 grid-rows-1 gap-4 h-[300px] md:h-[400px]">
                                 <div
                                     className={`h-full relative group cursor-pointer overflow-hidden rounded-xl ${
                                         displayImages.length === 1
-                                            ? "col-span-4"
-                                            : "col-span-3"
+                                            ? "md:col-span-4"
+                                            : "md:col-span-3"
                                     }`}
                                     onClick={() => openLightbox(0)}
                                 >
@@ -176,7 +181,7 @@ export default function Show({ auction, participation }) {
                                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
                                 </div>
                                 {displayImages.length > 1 && (
-                                    <div className="col-span-1 grid grid-rows-3 gap-4 h-full">
+                                    <div className="hidden md:grid col-span-1 grid-rows-3 gap-4 h-full min-h-0">
                                         {displayImages
                                             .slice(1, 4)
                                             .map((img, idx) => (
@@ -456,7 +461,7 @@ export default function Show({ auction, participation }) {
                                                         <a
                                                             key={index}
                                                             href={
-                                                                doc.document_url
+                                                                doc.url
                                                             }
                                                             target="_blank"
                                                             rel="noopener noreferrer"
@@ -539,31 +544,33 @@ export default function Show({ auction, participation }) {
                                         </span>
                                         {/* Harga Pasar - Warna default */}
                                         <span className="font-bold text-slate-900 tabular-nums">
-                                            {formatCurrency(hargaPasar)}
+                                            {hasHargaPasar ? formatCurrency(hargaPasar) : "-"}
                                         </span>
                                     </div>
                                 </div>
 
                                 {/* Section Progress Bar & Analisis */}
-                                <div className="space-y-2">
-                                    {/* Progress Bar Container */}
-                                    <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                                        <div
-                                            className={`h-full rounded-full ${isDiBawahPasar ? "bg-green-600" : "bg-red-600"}`}
-                                            style={{
-                                                width: `${progressWidth}%`,
-                                            }}
-                                        ></div>
-                                    </div>
+                                {hasHargaPasar && (
+                                    <div className="space-y-2">
+                                        {/* Progress Bar Container */}
+                                        <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div
+                                                className={`h-full rounded-full ${isDiBawahPasar ? "bg-green-600" : "bg-red-600"}`}
+                                                style={{
+                                                    width: `${progressWidth}%`,
+                                                }}
+                                            ></div>
+                                        </div>
 
-                                    {/* Teks Analisis Persentase */}
-                                    <p
-                                        className={`text-sm font-medium ${warnaPersen}`}
-                                    >
-                                        {labelPersen} (
-                                        {perbedaanPersen.toFixed(1)}%)
-                                    </p>
-                                </div>
+                                        {/* Teks Analisis Persentase */}
+                                        <p
+                                            className={`text-sm font-medium ${warnaPersen}`}
+                                        >
+                                            {labelPersen} (
+                                            {perbedaanPersen.toFixed(1)}%)
+                                        </p>
+                                    </div>
+                                )}
                             </div>
 
                             {/* 4. Trust Badge (Opsional, buat bikin makin Pro) */}

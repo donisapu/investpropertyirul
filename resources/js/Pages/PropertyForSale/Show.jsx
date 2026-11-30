@@ -28,7 +28,11 @@ export default function Show({ property, booking }) {
     const hargaProperti = property.financials.price;
     const hargaPasar = property.financials.market_price;
 
-    const perbedaanPersen = ((hargaProperti - hargaPasar) / hargaPasar) * 100;
+    // Market value is optional in admin; without it there is nothing to compare against.
+    const hasHargaPasar = Number(hargaPasar) > 0;
+    const perbedaanPersen = hasHargaPasar
+        ? ((hargaProperti - hargaPasar) / hargaPasar) * 100
+        : 0;
     const isDiBawahPasar = perbedaanPersen < 0;
     const warnaPersen = isDiBawahPasar ? "text-green-600" : "text-red-600";
     const labelPersen = isDiBawahPasar
@@ -179,7 +183,7 @@ export default function Show({ property, booking }) {
                                     <div className="relative w-full rounded-[2rem] overflow-hidden bg-cream-sink group/gallery">
                                         {/* GRID DINAMIS */}
                                         <div
-                                            className={`grid gap-2 ${imageCount > 1 ? "grid-cols-1 md:grid-cols-4" : "grid-cols-1"} h-[300px] md:h-[480px]`}
+                                            className={`grid grid-rows-1 gap-2 ${imageCount > 1 ? "grid-cols-1 md:grid-cols-4" : "grid-cols-1"} h-[300px] md:h-[480px]`}
                                         >
                                             {/* Gambar Utama (Kiri) */}
                                             <div
@@ -200,7 +204,7 @@ export default function Show({ property, booking }) {
 
                                             {/* Gambar Samping (Kanan - Tumpuk 2 atau 3) */}
                                             {imageCount > 1 && (
-                                                <div className="hidden md:flex flex-col gap-2 h-full">
+                                                <div className="hidden md:flex flex-col gap-2 h-full min-h-0">
                                                     {property.images
                                                         .slice(1, 4)
                                                         .map((img, idx) => {
@@ -218,7 +222,7 @@ export default function Show({ property, booking }) {
                                                             return (
                                                                 <div
                                                                     key={idx}
-                                                                    className="flex-1 relative cursor-pointer overflow-hidden group"
+                                                                    className="flex-1 min-h-0 relative cursor-pointer overflow-hidden group"
                                                                     onClick={() =>
                                                                         openLightbox(
                                                                             idx +
@@ -538,31 +542,33 @@ export default function Show({ property, booking }) {
                                         </span>
                                         {/* Harga Pasar - Warna default */}
                                         <span className="font-bold text-ink tabular-nums">
-                                            {formatCurrency(hargaPasar)}
+                                            {hasHargaPasar ? formatCurrency(hargaPasar) : "-"}
                                         </span>
                                     </div>
                                 </div>
 
                                 {/* Section Progress Bar & Analisis */}
-                                <div className="space-y-2">
-                                    {/* Progress Bar Container */}
-                                    <div className="w-full h-2.5 bg-cream-sink rounded-full overflow-hidden">
-                                        <div
-                                            className={`h-full rounded-full ${isDiBawahPasar ? "bg-green-600" : "bg-red-600"}`}
-                                            style={{
-                                                width: `${progressWidth}%`,
-                                            }}
-                                        ></div>
-                                    </div>
+                                {hasHargaPasar && (
+                                    <div className="space-y-2">
+                                        {/* Progress Bar Container */}
+                                        <div className="w-full h-2.5 bg-cream-sink rounded-full overflow-hidden">
+                                            <div
+                                                className={`h-full rounded-full ${isDiBawahPasar ? "bg-green-600" : "bg-red-600"}`}
+                                                style={{
+                                                    width: `${progressWidth}%`,
+                                                }}
+                                            ></div>
+                                        </div>
 
-                                    {/* Teks Analisis Persentase */}
-                                    <p
-                                        className={`text-sm font-medium ${warnaPersen}`}
-                                    >
-                                        {labelPersen} (
-                                        {perbedaanPersen.toFixed(1)}%)
-                                    </p>
-                                </div>
+                                        {/* Teks Analisis Persentase */}
+                                        <p
+                                            className={`text-sm font-medium ${warnaPersen}`}
+                                        >
+                                            {labelPersen} (
+                                            {perbedaanPersen.toFixed(1)}%)
+                                        </p>
+                                    </div>
+                                )}
                                 <div className="flex flex-wrap gap-2 mt-4">
                                     <span className="px-3 py-1.5 bg-cream-sink border border-gold-line rounded-lg text-[10px] font-bold text-ink">
                                         {property.financials.ownership}
