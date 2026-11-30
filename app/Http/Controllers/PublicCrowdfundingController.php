@@ -151,6 +151,7 @@ class PublicCrowdfundingController extends Controller
                 ];
             }),
             'map_url' => $crowdfunding->property->map_url,
+            'map' => $crowdfunding->property->map,
         ];
 
         $settings = WebsiteSetting::getSettings();

@@ -101,6 +101,7 @@ class PublicInvestmentController extends Controller
             //     : null,
             'sold' => $investment->status === 'sold' || ($investment->total_lot - $investment->sold_lot) <= 0,
             'map_url' => $investment->property->map_url,
+            'map' => $investment->property->map,
             'documents' => $investment->property->documents->map(function ($doc) {
                 return [
                     'name' => $doc->document_name,
@@ -180,6 +181,7 @@ class PublicInvestmentController extends Controller
             'main_image' => $investment->property->images->first() ? Storage::url($investment->property->images->first()->image_url) : null,
             'sold' => $investment->status === 'Finished' || ($investment->total_lot - $investment->sold_lot) <= 0,
             'map_url' => $investment->property->map_url,
+            'map' => $investment->property->map,
         ];
 
         $settings = WebsiteSetting::getSettings();
@@ -230,6 +232,7 @@ class PublicInvestmentController extends Controller
             //     : null,
             'sold' => $investment->status === 'sold' || ($investment->total_lot - $investment->sold_lot) <= 0,
             'map_url' => $investment->property->map_url,
+            'map' => $investment->property->map,
             'portfolio' => [
                 'lot_held' => $portfolio->total_lot,
             ],

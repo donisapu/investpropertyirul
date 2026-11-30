@@ -172,6 +172,7 @@ class PublicPropertyConsignmentController extends Controller
                 ];
             }),
             'map_url' => $consignment->property->map_url,
+            'map' => $consignment->property->map,
         ];
 
         $settings = WebsiteSetting::getSettings();

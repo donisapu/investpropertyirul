@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Support\MapEmbed;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class Properties extends Model
@@ -25,6 +27,14 @@ class Properties extends Model
         'timeline',
         'map_url',
     ];
+
+    /** `map` = {embed_url, open_url} ready for the public pages; `map_url` stays what the admin saved. */
+    protected $appends = ['map'];
+
+    protected function map(): Attribute
+    {
+        return Attribute::get(fn () => MapEmbed::fromInput($this->map_url));
+    }
 
     public function images()
     {

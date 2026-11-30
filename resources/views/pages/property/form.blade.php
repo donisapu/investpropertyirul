@@ -117,9 +117,17 @@
 </textarea>
                 </div>
                 <div class="mb-3">
-                    <label for="" class="form-label">Url Map</label>
-                    <input type="text" class="form-control" name="map_url" placeholder="Embed url map"
-                        id="" @if ($btn == 'edit') value="{{ $data->map_url }}" @endif>
+                    <label for="map_url" class="form-label">Link Google Maps</label>
+                    <input type="text" class="form-control @error('map_url') is-invalid @enderror" name="map_url"
+                        id="map_url" placeholder="https://maps.app.goo.gl/... atau kode <iframe> dari Sematkan peta"
+                        value="{{ old('map_url', $btn == 'edit' ? $data->map_url : '') }}">
+                    <div class="form-text">
+                        Di Google Maps buka lokasinya, lalu <b>Bagikan &gt; Salin link</b> (atau <b>Sematkan peta</b> dan tempel
+                        kode iframe-nya). Pastikan pin-nya lokasi properti yang benar.
+                    </div>
+                    @error('map_url')
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                    @enderror
                 </div>
 
             </div>

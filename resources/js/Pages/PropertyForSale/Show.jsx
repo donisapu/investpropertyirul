@@ -17,6 +17,7 @@ import {
     ShieldCheck,
 } from "lucide-react";
 import PublicLayout from "@/Layouts/PublicLayout";
+import LocationMap from "@/Components/Property/LocationMap";
 import BookingPanel from "@/Components/Sale/BookingPanel";
 
 export default function Show({ property, booking }) {
@@ -90,36 +91,6 @@ export default function Show({ property, booking }) {
         }).format(value);
     };
 
-    const extractMapUrl = (htmlString) => {
-        if (!htmlString) return null;
-
-        let url = htmlString.trim();
-
-        // 1. Kalau input masih berupa tag iframe, ambil src-nya
-        if (url.includes("<iframe")) {
-            const match = url.match(/src=["'](.*?)["']/);
-            url = match ? match[1] : null;
-        }
-
-        if (!url) return null;
-
-        // 2. Logika baru: Handle googleusercontent atau link maps standar
-        // Kalau sudah mengandung domain tersebut, langsung return apa adanya
-        if (
-            url.includes("googleusercontent.com") ||
-            url.includes("maps.google.com")
-        ) {
-            return url;
-        }
-
-        // 3. Handle kalau user cuma input "www.google.com/maps..."
-        if (url.startsWith("www.")) {
-            return `https://${url}`;
-        }
-
-        return url;
-    };
-    const finalMapUrl = extractMapUrl(property.map_url);
 
     return (
         <PublicLayout>
@@ -425,34 +396,7 @@ export default function Show({ property, booking }) {
                                         </div>
 
                                         {/* Location Map */}
-                                        {property.map_url && (
-                                            <div>
-                                                <h3 className="text-lg font-extrabold text-ink mb-3 flex items-center gap-2">
-                                                    <MapPin className="w-5 h-5 text-gold-ink" />
-                                                    Lokasi & Sekitar
-                                                </h3>
-                                                <div className="aspect-video w-full rounded-2xl overflow-hidden bg-cream-sink border border-gold-line shadow-inner">
-                                                    {finalMapUrl ? (
-                                                        <iframe
-                                                            src={finalMapUrl}
-                                                            width="100%"
-                                                            height="100%"
-                                                            style={{
-                                                                border: 0,
-                                                            }}
-                                                            allowFullScreen=""
-                                                            loading="lazy"
-                                                            referrerPolicy="no-referrer-when-downgrade"
-                                                        ></iframe>
-                                                    ) : (
-                                                        <div className="w-full h-full flex items-center justify-center text-ink-soft text-sm font-medium">
-                                                            Peta lokasi belum
-                                                            tersedia
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        )}
+                                        <LocationMap map={property.map} tone="gold" />
                                     </div>
                                 )}
 

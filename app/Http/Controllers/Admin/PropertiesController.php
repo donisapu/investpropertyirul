@@ -6,6 +6,8 @@ use App\Models\Properties;
 use App\Models\PropertyDocument;
 use App\Models\PropertyImage;
 use App\Traits\AdminDataTable;
+use App\Support\MapEmbed;
+use App\Support\MapLinkResolver;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -48,14 +50,21 @@ class PropertiesController extends AdminController
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request, MapLinkResolver $maps)
     {
         $request->validate([
             'property_name' => 'required|string|max:255',
+            'map_url' => ['nullable', 'string', 'max:2000', function ($attribute, $value, $fail) {
+                if (MapEmbed::fromInput($value) === null) {
+                    $fail('Isi dengan link Google Maps (Bagikan > Salin link, atau Sematkan peta).');
+                }
+            }],
             'images.*' => 'image|max:10240',
             'documents.*' => 'file|max:5120',
             'document_names.*' => 'nullable|string|max:255',
         ]);
+
+        $request->merge(['map_url' => $maps->expand($request->input('map_url'))]);
 
         try {
 
@@ -148,13 +157,20 @@ class PropertiesController extends AdminController
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, MapLinkResolver $maps)
     {
         $request->validate([
+            'map_url' => ['nullable', 'string', 'max:2000', function ($attribute, $value, $fail) {
+                if (MapEmbed::fromInput($value) === null) {
+                    $fail('Isi dengan link Google Maps (Bagikan > Salin link, atau Sematkan peta).');
+                }
+            }],
             'images.*' => 'image|max:10240',
             'documents.*' => 'file|max:5120',
             'document_names.*' => 'nullable|string|max:255',
         ]);
+
+        $request->merge(['map_url' => $maps->expand($request->input('map_url'))]);
 
         DB::transaction(function () use ($request, $id) {
             $property = Properties::findOrFail($id);
