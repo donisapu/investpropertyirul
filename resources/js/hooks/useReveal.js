@@ -26,9 +26,7 @@ export default function useReveal({ delay = 0, threshold = 0.08 } = {}) {
         const el = ref.current;
         if (!el) return;
 
-        const kurangiGerak = window.matchMedia(
-            "(prefers-reduced-motion: reduce)"
-        ).matches;
+        const kurangiGerak = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         if (kurangiGerak || typeof IntersectionObserver === "undefined") {
             setShown(true);
@@ -72,14 +70,11 @@ export default function useReveal({ delay = 0, threshold = 0.08 } = {}) {
 
         const observer = new IntersectionObserver(
             ([entry]) => {
-                if (
-                    entry.isIntersecting ||
-                    entry.boundingClientRect.top < window.innerHeight
-                ) {
+                if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
                     tampilkan();
                 }
             },
-            { threshold, rootMargin: "0px 0px -10% 0px" }
+            { threshold, rootMargin: "0px 0px -10% 0px" },
         );
 
         observer.observe(el);

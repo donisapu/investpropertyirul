@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\PropertyType;
 use App\Http\Resources\Public\SaleDetailResource;
 use App\Models\PropertyConsignment;
-use App\Models\WebsiteSetting;
 use App\Queries\PublicListingQuery;
 use App\Services\Sale\SaleBookingService;
 use App\Support\ListingFilters;
@@ -20,7 +19,6 @@ class PublicPropertyConsignmentController extends Controller
     {
         return Inertia::render('PropertyForSale/Index', [
             'properties' => $listings->paginate(ListingFilters::fromRequest($request)),
-            'settings' => WebsiteSetting::getSettings(),
             'propertyTypes' => PropertyType::options(),
         ]);
     }
@@ -33,7 +31,6 @@ class PublicPropertyConsignmentController extends Controller
 
         return Inertia::render('PropertyForSale/Show', [
             'property' => SaleDetailResource::make($consignment)->resolve(),
-            'settings' => WebsiteSetting::getSettings(),
             'booking' => $bookings->stateFor($consignment, auth()->user()),
         ]);
     }

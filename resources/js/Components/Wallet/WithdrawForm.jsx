@@ -37,7 +37,6 @@ const WithdrawForm = forwardRef(function WithdrawForm(
         if (!accounts.some((a) => String(a.id) === String(form.data.user_bank_account_id))) {
             form.setData("user_bank_account_id", accounts[0]?.id ?? "");
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [accounts]);
 
     const account = accounts.find((a) => String(a.id) === String(form.data.user_bank_account_id));

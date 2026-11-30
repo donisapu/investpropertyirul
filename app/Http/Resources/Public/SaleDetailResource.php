@@ -19,6 +19,7 @@ class SaleDetailResource extends JsonResource
         return [
             'id' => $property->id,
             'consignment_id' => $this->id,
+            'sold' => $this->status === 'sold',
             'name' => $property->property_name,
             'loc' => $property->property_location,
             'detail' => $property->detail,
@@ -35,8 +36,7 @@ class SaleDetailResource extends JsonResource
                 'lease_term' => $this->lease_term,
                 'market_price' => $this->market_value,
             ],
-            'images' => $property->images->map(fn ($img) => $img->url)->all(),
-            'main_image' => $property->images->first()?->url,
+            'images' => ImageResource::collection($property->images)->resolve(),
             'documents' => $property->documents->map(fn ($doc) => ['name' => $doc->document_name, 'url' => $doc->url])->all(),
             'map' => $property->map,
         ];

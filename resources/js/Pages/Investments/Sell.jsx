@@ -9,6 +9,9 @@ import {
     AlertTriangle,
     Coins,
     CheckCircle2,
+    X,
+    ChevronLeft,
+    ChevronRight,
 } from "lucide-react";
 import {
     AreaChart,

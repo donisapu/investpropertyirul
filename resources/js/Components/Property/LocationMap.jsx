@@ -57,7 +57,9 @@ export default function LocationMap({ map, tone = "gold" }) {
                         referrerPolicy="no-referrer-when-downgrade"
                     />
                 ) : (
-                    <div className={`w-full h-full flex flex-col items-center justify-center gap-2 text-sm font-medium ${t.muted}`}>
+                    <div
+                        className={`w-full h-full flex flex-col items-center justify-center gap-2 text-sm font-medium ${t.muted}`}
+                    >
                         <MapPin className="w-6 h-6" />
                         Pratinjau peta tidak tersedia
                     </div>

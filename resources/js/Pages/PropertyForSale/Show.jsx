@@ -1,625 +1,144 @@
-import React, { useState, useEffect } from "react";
 import { Head, Link, usePage } from "@inertiajs/react";
-import {
-    Bed,
-    Bath,
-    Maximize,
-    Home,
-    MapPin,
-    ChevronRight,
-    ChevronLeft,
-    ExternalLink,
-    FileText,
-    Download,
-    X,
-    Image as ImageIcon,
-    CheckCircle,
-    ShieldCheck,
-} from "lucide-react";
+import { Bath, Bed, CheckCircle, ChevronRight, Home, Maximize, MapPin, ShieldCheck } from "lucide-react";
 import PublicLayout from "@/Layouts/PublicLayout";
-import LocationMap from "@/Components/Property/LocationMap";
 import BookingPanel from "@/Components/Sale/BookingPanel";
+import DocumentList from "@/Components/Property/DocumentList";
+import LocationMap from "@/Components/Property/LocationMap";
+import PriceComparison from "@/Components/Property/PriceComparison";
+import PropertyGallery from "@/Components/Property/PropertyGallery";
+import RichText from "@/Components/Property/RichText";
+import SpecGrid from "@/Components/Property/SpecGrid";
+import Badge from "@/Components/UI/Badge";
+import Tabs from "@/Components/UI/Tabs";
+import { publicWhatsappUrl } from "@/lib/whatsapp";
 
+/** /property-for-sale/{id}: one sale listing with booking. */
 export default function Show({ property, booking }) {
     const { settings } = usePage().props;
-    const [activeTab, setActiveTab] = useState("details");
-    const [lightboxOpen, setLightboxOpen] = useState(false);
-    const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-    const hargaProperti = property.financials.price;
-    const hargaPasar = property.financials.market_price;
-
-    // Market value is optional in admin; without it there is nothing to compare against.
-    const hasHargaPasar = Number(hargaPasar) > 0;
-    const perbedaanPersen = hasHargaPasar
-        ? ((hargaProperti - hargaPasar) / hargaPasar) * 100
-        : 0;
-    const isDiBawahPasar = perbedaanPersen < 0;
-    const warnaPersen = isDiBawahPasar ? "text-green-600" : "text-red-600";
-    const labelPersen = isDiBawahPasar
-        ? "Di bawah harga pasar"
-        : "Di atas harga pasar";
-
-    const persentaseIsi = Math.abs(perbedaanPersen);
-    const progressWidth = Math.min(100, Math.max(0, persentaseIsi));
-
-    const openLightbox = (index) => {
-        setCurrentImageIndex(index);
-        setLightboxOpen(true);
-        document.body.style.overflow = "hidden";
-    };
-
-    const closeLightbox = () => {
-        setLightboxOpen(false);
-        document.body.style.overflow = "unset";
-    };
-
-    const nextImage = (e) => {
-        e.stopPropagation();
-        setCurrentImageIndex((prev) =>
-            prev === (property.images?.length || 0) - 1 ? 0 : prev + 1,
-        );
-    };
-
-    const prevImage = (e) => {
-        e.stopPropagation();
-        setCurrentImageIndex((prev) =>
-            prev === 0 ? (property.images?.length || 0) - 1 : prev - 1,
-        );
-    };
-
-    // Handle keyboard navigation
-    useEffect(() => {
-        const handleKeyDown = (e) => {
-            if (!lightboxOpen) return;
-
-            if (e.key === "Escape") closeLightbox();
-            if (e.key === "ArrowRight") nextImage(e);
-            if (e.key === "ArrowLeft") prevImage(e);
-        };
-
-        window.addEventListener("keydown", handleKeyDown);
-        return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [lightboxOpen]);
-
-    const formatCurrency = (value) => {
-        return new Intl.NumberFormat("id-ID", {
-            style: "currency",
-            currency: "IDR",
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-        }).format(value);
-    };
-
+    const { specs, financials } = property;
+    const leaseTerm = financials.lease_term ? `${financials.lease_term} tahun` : null;
 
     return (
         <PublicLayout>
             <Head title={property.name} />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                {/* Breadcrumbs */}
-                <div className="flex items-center text-sm text-ink-soft mb-6">
-                    <Link
-                        href="/property-for-sale"
-                        className="hover:text-gold-ink"
-                    >
-                        Property for Sale
+            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+                <nav aria-label="Breadcrumb" className="mb-5 flex items-center text-sm text-ink-soft">
+                    <Link href={route("property-for-sale.index")} className="hover:text-gold-ink">
+                        Properti Dijual
                     </Link>
-                    <ChevronRight className="w-4 h-4 mx-2" />
-                    <span className="text-ink font-medium">
+                    <ChevronRight className="mx-2 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span aria-current="page" className="truncate font-medium text-ink">
                         {property.name}
                     </span>
-                </div>
+                </nav>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* Left Column */}
-                    <div className="lg:col-span-2 space-y-8">
-                        {/* Gallery Section */}
-                        <div className="space-y-6">
-                            {/* 1. Header Section (Judul & Lokasi dipindah ke atas Galeri biar natural) */}
-                            <div>
-                                <div className="flex items-center gap-2 mb-3">
-                                    <span
-                                        className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest ${
-                                            property.sold
-                                                ? "bg-cream-sink text-ink-soft"
-                                                : "bg-cream-sink text-gold-ink"
-                                        }`}
-                                    >
-                                        {property.sold
-                                            ? "Terjual"
-                                            : "Properti Tersedia"}
-                                    </span>
-                                    <span className="text-[10px] font-bold uppercase tracking-widest text-ink-soft">
-                                        {property.type}
-                                    </span>
-                                </div>
-                                <h1 className="text-3xl md:text-4xl font-black text-ink leading-tight mb-2">
-                                    {property.name}
-                                </h1>
-                                <div className="flex items-center text-ink-soft text-sm font-medium">
-                                    <MapPin
-                                        size={16}
-                                        className="mr-1.5 text-gold-ink"
-                                    />
-                                    {property.loc}
-                                </div>
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                    <div className="space-y-6 lg:col-span-2">
+                        <header>
+                            <div className="mb-3 flex flex-wrap items-center gap-2">
+                                <Badge tone={property.sold ? "neutral" : "gold"}>
+                                    {property.sold ? "Terjual" : "Tersedia"}
+                                </Badge>
+                                {specs.type && <Badge>{specs.type}</Badge>}
                             </div>
+                            <h1 className="mb-2 text-3xl font-black leading-tight text-ink md:text-4xl">
+                                {property.name}
+                            </h1>
+                            <p className="flex items-center text-sm font-medium text-ink-soft">
+                                <MapPin size={16} className="mr-1.5 text-gold-ink" aria-hidden="true" />
+                                {property.loc}
+                            </p>
+                        </header>
 
-                            {/* 2. Gallery Section (Tanpa Border Wrapper yang Kaku) */}
-                            {(() => {
-                                const imageCount = property.images?.length || 0;
+                        <PropertyGallery images={property.images} name={property.name} />
 
-                                return (
-                                    <div className="relative w-full rounded-[2rem] overflow-hidden bg-cream-sink group/gallery">
-                                        {/* GRID DINAMIS */}
-                                        <div
-                                            className={`grid grid-rows-1 gap-2 ${imageCount > 1 ? "grid-cols-1 md:grid-cols-4" : "grid-cols-1"} h-[300px] md:h-[480px]`}
-                                        >
-                                            {/* Gambar Utama (Kiri) */}
-                                            <div
-                                                className={`${imageCount > 1 ? "md:col-span-3" : "col-span-1"} h-full relative cursor-pointer overflow-hidden group`}
-                                                onClick={() => openLightbox(0)}
-                                            >
-                                                <img
-                                                    src={
-                                                        property.main_image ||
-                                                        `https://placehold.co/800x600?text=${encodeURIComponent(property.name)}`
-                                                    }
-                                                    alt={property.name}
-                                                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        <SpecGrid
+                            items={[
+                                { icon: Bed, label: "Kamar tidur", value: specs.bedroom },
+                                { icon: Bath, label: "Kamar mandi", value: specs.bathroom },
+                                { icon: Maximize, label: "Luas bangunan", value: specs.area },
+                                { icon: Home, label: "Luas tanah", value: specs.land_area },
+                            ]}
+                        />
+
+                        <div className="overflow-hidden rounded-3xl border border-gold-line bg-paper">
+                            <Tabs
+                                label="Informasi properti"
+                                tabs={[
+                                    {
+                                        id: "details",
+                                        label: "Detail",
+                                        content: (
+                                            <div className="space-y-8">
+                                                <section>
+                                                    <h2 className="mb-3 text-lg font-extrabold text-ink">
+                                                        Tentang properti
+                                                    </h2>
+                                                    <RichText html={property.detail} />
+                                                </section>
+                                                <SpecGrid
+                                                    items={[
+                                                        { label: "Kepemilikan", value: financials.ownership },
+                                                        { label: "Masa sewa", value: leaseTerm },
+                                                    ]}
                                                 />
-                                                {/* Hover Overlay Halus */}
-                                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
+                                                <LocationMap map={property.map} />
                                             </div>
-
-                                            {/* Gambar Samping (Kanan - Tumpuk 2 atau 3) */}
-                                            {imageCount > 1 && (
-                                                <div className="hidden md:flex flex-col gap-2 h-full min-h-0">
-                                                    {property.images
-                                                        .slice(1, 4)
-                                                        .map((img, idx) => {
-                                                            // Logika untuk nampilin angka "+X" di gambar paling bawah
-                                                            const isLastVisible =
-                                                                idx === 2 ||
-                                                                (imageCount <=
-                                                                    3 &&
-                                                                    idx ===
-                                                                        imageCount -
-                                                                            2);
-                                                            const remainingCount =
-                                                                imageCount - 4;
-
-                                                            return (
-                                                                <div
-                                                                    key={idx}
-                                                                    className="flex-1 min-h-0 relative cursor-pointer overflow-hidden group"
-                                                                    onClick={() =>
-                                                                        openLightbox(
-                                                                            idx +
-                                                                                1,
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    <img
-                                                                        src={
-                                                                            img
-                                                                        }
-                                                                        alt=""
-                                                                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                                                    />
-
-                                                                    {/* Overlay Teks "+X" */}
-                                                                    {isLastVisible &&
-                                                                    remainingCount >
-                                                                        0 ? (
-                                                                        <div className="absolute inset-0 bg-ink/40 backdrop-blur-[2px] flex flex-col items-center justify-center text-cream transition-colors group-hover:bg-ink/50">
-                                                                            <span className="text-xl font-black mb-0.5">
-                                                                                +
-                                                                                {
-                                                                                    remainingCount
-                                                                                }
-                                                                            </span>
-                                                                            <span className="text-[9px] font-bold uppercase tracking-widest">
-                                                                                Lainnya
-                                                                            </span>
-                                                                        </div>
-                                                                    ) : (
-                                                                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
-                                                                    )}
-                                                                </div>
-                                                            );
-                                                        })}
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        {/* Tombol External Link (Floating Glassmorphism) */}
-                                        {property.listing_url && (
-                                            <a
-                                                href={property.listing_url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                onClick={(e) =>
-                                                    e.stopPropagation()
-                                                }
-                                                className="absolute top-4 right-4 z-10 bg-cream/90 backdrop-blur-md hover:bg-cream text-ink border border-gold-line px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 shadow-lg transition-all hover:scale-105 hover:-translate-y-0.5"
-                                            >
-                                                <ExternalLink
-                                                    size={14}
-                                                    className="text-gold-ink"
-                                                />{" "}
-                                                View Original Listing
-                                            </a>
-                                        )}
-
-                                        {/* Tombol Lihat Semua Foto (Floating Bawah) */}
-                                        {imageCount > 1 && (
-                                            <button
-                                                onClick={() => openLightbox(0)}
-                                                className="absolute bottom-4 right-4 z-10 bg-ink/80 backdrop-blur-md hover:bg-ink text-cream px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all opacity-0 group-hover/gallery:opacity-100 translate-y-2 group-hover/gallery:translate-y-0"
-                                            >
-                                                <ImageIcon size={14} /> Lihat{" "}
-                                                {imageCount} Foto
-                                            </button>
-                                        )}
-                                    </div>
-                                );
-                            })()}
-                        </div>
-
-                        {/* Stats Bar */}
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                            {[
-                                {
-                                    icon: Bed,
-                                    label: "Kamar Tidur",
-                                    value: property.specs.bedroom,
-                                },
-                                {
-                                    icon: Bath,
-                                    label: "Kamar Mandi",
-                                    value: property.specs.bathroom,
-                                },
-                                {
-                                    icon: Maximize,
-                                    label: "Luas Bangunan",
-                                    value: property.specs.area,
-                                },
-                                {
-                                    icon: Home,
-                                    label: "Tipe Properti",
-                                    value: property.specs.type || "Villa",
-                                },
-                            ].map((item, idx) => {
-                                const Icon = item.icon;
-                                return (
-                                    <div
-                                        key={idx}
-                                        className="group bg-cream p-5 rounded-3xl border border-gold-line shadow-sm flex items-center gap-4 transition-all hover:border-gold hover:shadow-[0_10px_25px_rgba(199,164,92,0.15)]"
-                                    >
-                                        {/* Ikon dengan background warna lembut */}
-                                        <div className="w-12 h-12 rounded-2xl bg-cream-sink flex items-center justify-center text-ink-soft group-hover:bg-gold group-hover:text-ink transition-all">
-                                            <Icon size={20} />
-                                        </div>
-
-                                        {/* Text */}
-                                        <div className="flex flex-col">
-                                            <span className="text-[10px] font-black uppercase tracking-widest text-ink-soft">
-                                                {item.label}
-                                            </span>
-                                            <span className="text-sm font-black text-ink mt-0.5">
-                                                {item.value}
-                                            </span>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-
-                        {/* Content Tabs */}
-                        <div className="bg-cream rounded-[2rem] shadow-[0_20px_50px_rgba(199,164,92,0.1)] border border-gold-line overflow-hidden transition-all duration-300">
-                            {/* Tab Navigation */}
-                            <div className="px-2 border-b border-gold-line">
-                                <nav className="flex gap-2 p-2">
-                                    {["Details", "Documents"].map((tab) => (
-                                        <button
-                                            key={tab}
-                                            onClick={() =>
-                                                setActiveTab(tab.toLowerCase())
-                                            }
-                                            className={`px-8 py-3.5 text-sm font-black rounded-2xl transition-all ${
-                                                activeTab === tab.toLowerCase()
-                                                    ? "bg-ink text-cream shadow-lg"
-                                                    : "text-ink-soft hover:text-ink hover:bg-cream-sink"
-                                            }`}
-                                        >
-                                            {tab}
-                                        </button>
-                                    ))}
-                                </nav>
-                            </div>
-
-                            {/* Content Area */}
-                            <div className="p-8 md:p-10">
-                                {activeTab === "details" && (
-                                    <div className="space-y-10 animate-in fade-in duration-500">
-                                        {/* About Section */}
-                                        <div>
-                                            <h3 className="text-xl font-black text-ink mb-4 flex items-center gap-2">
-                                                Tentang Properti
-                                            </h3>
-                                            <div className="prose prose-slate max-w-none text-ink-soft leading-relaxed text-sm md:text-base">
-                                                <p className="whitespace-pre-line">
-                                                    {property.detail}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        {/* Specs Grid (Upgrade) */}
-                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                            {[
-                                                {
-                                                    label: "Ownership",
-                                                    value: property.financials
-                                                        .ownership,
-                                                },
-                                                {
-                                                    label: "Lease Term",
-                                                    value: property.financials
-                                                        .lease_term
-                                                        ? `${property.financials.lease_term} Years`
-                                                        : "-",
-                                                },
-                                                {
-                                                    label: "Land Area",
-                                                    value: property.specs
-                                                        .land_area,
-                                                },
-                                                {
-                                                    label: "Building Area",
-                                                    value: property.specs.area,
-                                                },
-                                            ].map((item, idx) => (
-                                                <div
-                                                    key={idx}
-                                                    className="bg-cream-sink p-5 rounded-2xl border border-gold-line hover:border-gold transition-all"
-                                                >
-                                                    <p className="text-[10px] font-black uppercase tracking-widest text-ink-soft mb-1">
-                                                        {item.label}
-                                                    </p>
-                                                    <p className="font-bold text-ink text-sm">
-                                                        {item.value}
-                                                    </p>
-                                                </div>
-                                            ))}
-                                        </div>
-
-                                        {/* Location Map */}
-                                        <LocationMap map={property.map} tone="gold" />
-                                    </div>
-                                )}
-
-                                {activeTab === "documents" && (
-                                    <div className="animate-in fade-in duration-500">
-                                        <h3 className="text-xl font-black text-ink mb-6">
-                                            Dokumen Pendukung
-                                        </h3>
-                                        {property.documents?.length > 0 ? (
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                {property.documents.map(
-                                                    (doc, idx) => (
-                                                        <a
-                                                            key={idx}
-                                                            href={doc.url}
-                                                            target="_blank"
-                                                            className="group flex items-center justify-between p-5 bg-cream-sink rounded-2xl border border-gold-line hover:border-gold hover:shadow-lg transition-all"
-                                                        >
-                                                            <div className="flex items-center gap-4">
-                                                                <div className="w-12 h-12 bg-cream rounded-xl flex items-center justify-center text-gold-ink border border-gold-line">
-                                                                    <FileText
-                                                                        size={
-                                                                            20
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                                <div>
-                                                                    <p className="text-sm font-black text-ink group-hover:text-gold-ink">
-                                                                        {
-                                                                            doc.name
-                                                                        }
-                                                                    </p>
-                                                                    <p className="text-[10px] font-bold text-ink-soft uppercase tracking-widest">
-                                                                        PDF
-                                                                        Document
-                                                                    </p>
-                                                                </div>
-                                                            </div>
-                                                            <div className="w-10 h-10 rounded-full bg-cream border border-gold-line flex items-center justify-center text-ink-soft group-hover:bg-gold group-hover:text-ink transition-all">
-                                                                <Download
-                                                                    size={16}
-                                                                />
-                                                            </div>
-                                                        </a>
-                                                    ),
-                                                )}
-                                            </div>
-                                        ) : (
-                                            <p className="text-ink-soft italic">
-                                                No documents available.
-                                            </p>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
+                                        ),
+                                    },
+                                    {
+                                        id: "documents",
+                                        label: "Dokumen",
+                                        content: <DocumentList documents={property.documents} />,
+                                    },
+                                ]}
+                            />
                         </div>
                     </div>
 
-                    {/* Right Column */}
-                    <div className="lg:col-span-1 space-y-6">
-                        {/* Price Card */}
-                        <div className="bg-cream rounded-[2rem] p-8 shadow-[0_20px_50px_rgba(199,164,92,0.1)] border border-gold-line sticky top-24">
-                            {/* 1. Header Harga */}
-                            <div className="mb-8">
-                                {/* Judul Section */}
-                                <h3 className="text-lg font-bold text-ink mb-5">
-                                    Perbandingan Harga
-                                </h3>
-
-                                {/* Daftar Harga Berpasangan */}
-                                <div className="space-y-3 mb-6">
-                                    {/* Row Listing */}
-                                    <div className="flex justify-between items-center text-sm">
-                                        <span className="text-ink-soft font-medium">
-                                            Listing:
-                                        </span>
-                                        {/* Harga Properti (Listing) - Pakai warna hijau buat indikator positif */}
-                                        <span className="font-bold text-green-700 tabular-nums">
-                                            {formatCurrency(hargaProperti)}
-                                        </span>
-                                    </div>
-
-                                    {/* Row Harga Pasar */}
-                                    <div className="flex justify-between items-center text-sm">
-                                        <span className="text-ink-soft font-medium">
-                                            Harga Pasar:
-                                        </span>
-                                        {/* Harga Pasar - Warna default */}
-                                        <span className="font-bold text-ink tabular-nums">
-                                            {hasHargaPasar ? formatCurrency(hargaPasar) : "-"}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                {/* Section Progress Bar & Analisis */}
-                                {hasHargaPasar && (
-                                    <div className="space-y-2">
-                                        {/* Progress Bar Container */}
-                                        <div className="w-full h-2.5 bg-cream-sink rounded-full overflow-hidden">
-                                            <div
-                                                className={`h-full rounded-full ${isDiBawahPasar ? "bg-green-600" : "bg-red-600"}`}
-                                                style={{
-                                                    width: `${progressWidth}%`,
-                                                }}
-                                            ></div>
-                                        </div>
-
-                                        {/* Teks Analisis Persentase */}
-                                        <p
-                                            className={`text-sm font-medium ${warnaPersen}`}
-                                        >
-                                            {labelPersen} (
-                                            {perbedaanPersen.toFixed(1)}%)
-                                        </p>
-                                    </div>
-                                )}
-                                <div className="flex flex-wrap gap-2 mt-4">
-                                    <span className="px-3 py-1.5 bg-cream-sink border border-gold-line rounded-lg text-[10px] font-bold text-ink">
-                                        {property.financials.ownership}
-                                    </span>
-                                    {property.financials.lease_term && (
-                                        <span className="px-3 py-1.5 bg-cream-sink border border-gold-line rounded-lg text-[10px] font-bold text-ink">
-                                            {property.financials.lease_term}{" "}
-                                            Years
-                                        </span>
-                                    )}
+                    <aside className="lg:col-span-1">
+                        <div className="space-y-8 rounded-3xl border border-gold-line bg-paper p-6 sm:p-8 lg:sticky lg:top-24">
+                            <div className="space-y-4">
+                                <PriceComparison price={financials.price} marketValue={financials.market_price} />
+                                <div className="flex flex-wrap gap-2">
+                                    {financials.ownership && <Badge>{financials.ownership}</Badge>}
+                                    {leaseTerm && <Badge>{leaseTerm}</Badge>}
                                 </div>
                             </div>
 
-                            {/* 2. Booking / contact */}
                             <BookingPanel
                                 booking={booking}
                                 consignmentId={property.consignment_id}
-                                whatsappUrl={settings?.wa_public_button !== false && settings?.whatsapp ? `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}` : null}
+                                whatsappUrl={publicWhatsappUrl(settings)}
                             />
 
-                            {/* 3. Property Highlights (Sleek List) */}
-                            <div className="pt-8 border-t border-gold-line border-dashed">
-                                <h4 className="text-xs font-black uppercase tracking-widest text-ink-soft mb-5">
-                                    Highlights
-                                </h4>
-                                <ul className="space-y-4">
-                                    {[
-                                        `Lokasi Prime: ${property.loc}`,
-                                        `${property.specs.bedroom} Kamar Tidur, ${property.specs.bathroom} Kamar Mandi`,
-                                        `${property.specs.area} Luas Bangunan`,
-                                    ].map((text, i) => (
-                                        <li
-                                            key={i}
-                                            className="flex items-start gap-3 text-sm font-medium text-ink-soft"
-                                        >
+                            <ul className="space-y-3 border-t border-dashed border-gold-line pt-6 text-sm text-ink-soft">
+                                {[
+                                    property.loc && `Lokasi: ${property.loc}`,
+                                    `${specs.bedroom ?? "-"} kamar tidur, ${specs.bathroom ?? "-"} kamar mandi`,
+                                    specs.area && `Luas bangunan ${specs.area}`,
+                                ]
+                                    .filter(Boolean)
+                                    .map((text) => (
+                                        <li key={text} className="flex items-start gap-3">
                                             <CheckCircle
                                                 size={16}
-                                                className="text-gold-ink shrink-0 mt-0.5"
+                                                className="mt-0.5 shrink-0 text-gold-ink"
+                                                aria-hidden="true"
                                             />
                                             {text}
                                         </li>
                                     ))}
-                                </ul>
-                            </div>
+                            </ul>
 
-                            {/* 4. Trust Badge (Opsional, buat bikin makin Pro) */}
-                            <div className="mt-8 flex items-center justify-center gap-2 text-[10px] font-bold text-ink-soft">
-                                <ShieldCheck size={14} /> Terverifikasi Aman
-                            </div>
+                            <p className="flex items-center justify-center gap-2 text-xs font-bold text-ink-soft">
+                                <ShieldCheck size={14} aria-hidden="true" /> Terverifikasi aman
+                            </p>
                         </div>
-                    </div>
+                    </aside>
                 </div>
             </div>
-
-            {/* Lightbox Modal */}
-            {lightboxOpen && (
-                <div
-                    className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
-                    onClick={closeLightbox}
-                >
-                    {/* Tombol Close */}
-                    <button
-                        className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors backdrop-blur-sm"
-                        onClick={closeLightbox}
-                    >
-                        <X className="w-6 h-6" />
-                    </button>
-
-                    <div className="relative max-w-5xl max-h-[85vh] flex items-center justify-center">
-                        {/* Gambar Utama di Lightbox */}
-                        <img
-                            src={
-                                (property.images &&
-                                    property.images[currentImageIndex]) ||
-                                property.main_image
-                            }
-                            alt={property.name}
-                            className="max-h-full max-w-full object-contain rounded-lg shadow-2xl"
-                            onClick={(e) => e.stopPropagation()}
-                        />
-
-                        {/* Navigasi & Indikator: Hanya muncul jika ada lebih dari 1 gambar */}
-                        {(property.images?.length || 0) > 1 && (
-                            <>
-                                <button
-                                    className="absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors backdrop-blur-sm"
-                                    onClick={prevImage}
-                                >
-                                    <ChevronLeft className="w-8 h-8" />
-                                </button>
-
-                                <button
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors backdrop-blur-sm"
-                                    onClick={nextImage}
-                                >
-                                    <ChevronRight className="w-8 h-8" />
-                                </button>
-
-                                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/80 text-sm font-medium px-4 py-2 bg-black/50 rounded-full backdrop-blur-sm">
-                                    {currentImageIndex + 1} /{" "}
-                                    {property.images?.length || 1}
-                                </div>
-                            </>
-                        )}
-                    </div>
-                </div>
-            )}
         </PublicLayout>
     );
 }

@@ -42,7 +42,7 @@ it('uses copies on the sale listing and its detail page', function () {
     $this->get(route('property-for-sale.index'))
         ->assertInertia(fn (Assert $page) => $page->where('properties.data.0.image', $thumb));
     $this->get(route('property-for-sale.show', $listingId))
-        ->assertInertia(fn (Assert $page) => $page->where('property.main_image', $large)->where('property.images', [$large]));
+        ->assertInertia(fn (Assert $page) => $page->where('property.images', [['url' => $large, 'thumb_url' => $thumb]]));
 });
 
 it('uses copies on the auction list and detail page', function () {
