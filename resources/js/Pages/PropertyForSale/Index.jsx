@@ -402,6 +402,8 @@ export default function PropertyForSale({ properties, settings, propertyTypes = 
                                                 `https://placehold.co/600x400?text=${encodeURIComponent(prop.name)}`
                                             }
                                             alt={prop.name}
+                                            loading="lazy"
+                                            decoding="async"
                                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                                         />
 

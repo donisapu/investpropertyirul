@@ -6,6 +6,8 @@ use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Support\Media;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class DeveloperProject extends Model
@@ -20,5 +22,13 @@ class DeveloperProject extends Model
             ->saveSlugsTo('slug')
             ->usingSeparator('-')
             ->slugsShouldBeNoLongerThan(100);
+    }
+
+    /** Card image for the homepage: the thumb WebP copy of the banner when made. */
+    protected $appends = ['banner_thumb_url'];
+
+    protected function bannerThumbUrl(): Attribute
+    {
+        return Attribute::get(fn () => Media::url($this->banner_image, 'thumb'));
     }
 }

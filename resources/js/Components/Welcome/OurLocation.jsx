@@ -101,7 +101,7 @@ export default function OurLocation({ landings, landmarks }) {
                                 <li key={index} className="group flex flex-col gap-3">
                                     <div className="h-[180px] w-full overflow-hidden rounded-[10px] bg-cream-deep sm:aspect-[243/191] sm:h-auto">
                                         <img
-                                            src={`/storage/${landmark.image_path}`}
+                                            src={landmark.thumb_url}
                                             alt={landmark.name}
                                             loading="lazy"
                                             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"

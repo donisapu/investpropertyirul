@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\DeveloperProject;
 use App\Models\DeveloperProjectImage;
+use App\Jobs\GenerateImageVariants;
 use Illuminate\Http\Request;
 use App\Traits\AdminDataTable;
 use Illuminate\Support\Facades\DB;
@@ -54,10 +55,10 @@ class DeveloperProjectController extends AdminController
     {
         $request->validate([
             'title'    => 'required|string|max:255',
-            'banner_image'   => 'nullable|image|max:5120',
-            'highlight_path' => 'image|max:5120',
-            'highlight_1_path' => 'image|max:5120',
-            'images.*' => 'image|max:10240',
+            'banner_image'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'highlight_path' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
+            'highlight_1_path' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
+            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:10240',
         ]);
 
         try {
@@ -67,14 +68,17 @@ class DeveloperProjectController extends AdminController
 
                 if ($request->hasFile('banner_image')) {
                     $data['banner_image'] = $request->file('banner_image')->store('projects/banners', 'public');
+                    GenerateImageVariants::dispatchAfterResponse($data['banner_image']);
                 }
 
                 if ($request->hasFile('highlight_path')) {
                     $data['highlight_path'] = $request->file('highlight_path')->store('projects/highlight', 'public');
+                    GenerateImageVariants::dispatchAfterResponse($data['highlight_path']);
                 }
 
                 if ($request->hasFile('highlight_1_path')) {
                     $data['highlight_1_path'] = $request->file('highlight_1_path')->store('projects/highlight', 'public');
+                    GenerateImageVariants::dispatchAfterResponse($data['highlight_1_path']);
                 }
 
                 $project = DeveloperProject::create($data);
@@ -82,6 +86,7 @@ class DeveloperProjectController extends AdminController
                 if ($request->hasFile('images')) {
                     foreach ($request->file('images') as $image) {
                         $path = $image->store("projects/{$project->id}/images", 'public');
+                        GenerateImageVariants::dispatchAfterResponse($path);
 
                         DeveloperProjectImage::create([
                             'project_id' => $project->id,
@@ -136,8 +141,8 @@ class DeveloperProjectController extends AdminController
     {
         $request->validate([
             'title'        => 'required|string|max:255',
-            'banner_image' => 'nullable|image|max:5120',
-            'images.*'     => 'image|max:10240',
+            'banner_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'images.*'     => 'image|mimes:jpg,jpeg,png,webp|max:10240',
         ]);
 
         try {
@@ -150,6 +155,7 @@ class DeveloperProjectController extends AdminController
                         Storage::disk('public')->delete($project->banner_image);
                     }
                     $data['banner_image'] = $request->file('banner_image')->store('projects/banners', 'public');
+                    GenerateImageVariants::dispatchAfterResponse($data['banner_image']);
                 }
 
                 $project->update($data);
@@ -157,6 +163,7 @@ class DeveloperProjectController extends AdminController
                 if ($request->hasFile('images')) {
                     foreach ($request->file('images') as $image) {
                         $path = $image->store("projects/{$project->id}/images", 'public');
+                        GenerateImageVariants::dispatchAfterResponse($path);
 
                         DeveloperProjectImage::create([
                             'project_id' => $project->id,

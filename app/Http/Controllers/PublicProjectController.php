@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DeveloperProject;
 use App\Models\DeveloperProjectImage;
 use App\Models\Partner;
-use Illuminate\Support\Facades\Storage;
+use App\Support\Media;
 use Inertia\Inertia;
 
 class PublicProjectController extends Controller
@@ -14,8 +14,6 @@ class PublicProjectController extends Controller
     {
         $project = DeveloperProject::where('slug', $slug)->firstOrFail();
         $gallery = DeveloperProjectImage::where('project_id', $project->id)->pluck('image_path');
-
-        $url = fn (?string $path) => $path ? Storage::url($path) : null;
 
         return Inertia::render('Projects/Show', [
             'project' => [
@@ -28,9 +26,9 @@ class PublicProjectController extends Controller
                 'description_2' => $project->description_2,
                 'description_3' => $project->description_3,
                 'youtube_id' => self::youtubeId($project->youtube_url),
-                'banner_url' => $url($project->banner_image),
-                'highlights' => collect([$project->highlight_path, $project->highlight_1_path])->filter()->map($url)->values(),
-                'gallery' => $gallery->filter()->map($url)->values(),
+                'banner_url' => Media::url($project->banner_image, 'large'),
+                'highlights' => collect([$project->highlight_path, $project->highlight_1_path])->filter()->map(fn ($p) => Media::url($p, 'large'))->values(),
+                'gallery' => $gallery->filter()->map(fn ($p) => Media::url($p, 'thumb'))->values(),
             ],
             'partners' => Partner::all(),
         ]);

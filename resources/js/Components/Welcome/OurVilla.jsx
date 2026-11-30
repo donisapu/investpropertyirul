@@ -17,7 +17,7 @@ export default function OurVilla({ sliders, landings }) {
 
     const images =
         sliders?.map((slider) => ({
-            src: `/storage/${slider.image_path}`,
+            src: slider.large_url,
             id: slider.id,
         })) ?? [];
 

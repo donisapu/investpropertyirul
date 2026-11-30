@@ -72,7 +72,7 @@ class PublicPropertyConsignmentController extends Controller
                         'bathroom' => $item->property?->bathroom ?? 0,
                         'area'     => ($item->property?->building_area ?? 0) . 'sqm',
                     ],
-                    'image'            => $firstImage ? Storage::url($firstImage->image_url) : null,
+                    'image'            => $firstImage?->thumb_url,
                 ];
             });
         }
@@ -103,7 +103,7 @@ class PublicPropertyConsignmentController extends Controller
                         'bathroom' => $item->property?->bathroom ?? 0,
                         'area'     => ($item->property?->building_area ?? 0) . 'sqm',
                     ],
-                    'image'            => $firstImage ? Storage::url($firstImage->image_url) : null,
+                    'image'            => $firstImage?->thumb_url,
                     'cek'              => $item->type,
                 ];
             });
@@ -161,10 +161,8 @@ class PublicPropertyConsignmentController extends Controller
                 'lease_term' => $consignment->lease_term,
                 'market_price' => $consignment->market_value,
             ],
-            'images' => $consignment->property->images->map(function ($img) {
-                return Storage::url($img->image_url);
-            }),
-            'main_image' => $consignment->property->images->first() ? Storage::url($consignment->property->images->first()->image_url) : null,
+            'images' => $consignment->property->images->map(fn ($img) => $img->url),
+            'main_image' => $consignment->property->images->first()?->url,
             'documents' => $consignment->property->documents->map(function ($doc) {
                 return [
                     'name' => $doc->document_name,

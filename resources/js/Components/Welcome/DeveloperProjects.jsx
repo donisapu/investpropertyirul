@@ -95,7 +95,7 @@ export default function DeveloperProjects({ project = [], landings }) {
                             >
                                 <div className="h-[200px] w-full overflow-hidden rounded-[14px] bg-cream-deep sm:h-[260px]">
                                     <img
-                                        src={`/storage/${item.banner_image}`}
+                                        src={item.banner_thumb_url}
                                         alt={item.title}
                                         loading="lazy"
                                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"

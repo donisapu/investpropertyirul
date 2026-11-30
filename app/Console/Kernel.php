@@ -17,6 +17,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('xendit:sync-transactions')->everyTenMinutes()->withoutOverlapping(15);
         $schedule->command('sales:expire-bookings')->everyFiveMinutes()->withoutOverlapping();
         $schedule->command('auctions:tick')->everyMinute()->withoutOverlapping(5);
+        // Safety net for uploads whose WebP copies were not made at upload time (see GenerateImageVariants).
+        $schedule->command('media:variants')->hourly()->withoutOverlapping(60);
     }
 
     /**

@@ -28,6 +28,12 @@ class Properties extends Model
         'map_url',
     ];
 
+    protected $casts = [
+        'detail' => \App\Casts\SafeHtml::class,
+        'market' => \App\Casts\SafeHtml::class,
+        'timeline' => \App\Casts\SafeHtml::class,
+    ];
+
     /** `map` = {embed_url, open_url} ready for the public pages; `map_url` stays what the admin saved. */
     protected $appends = ['map'];
 

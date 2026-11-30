@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
+use App\Support\Media;
 
 class PropertyImage extends Model
 {
@@ -16,11 +16,16 @@ class PropertyImage extends Model
         'property_id',
     ];
 
-    /** Public URL of the stored file; `image_url` stays the raw disk path. */
-    protected $appends = ['url'];
+    /** Public URLs (large / thumb WebP copy when made, else the original); `image_url` stays the raw disk path. */
+    protected $appends = ['url', 'thumb_url'];
 
     protected function url(): Attribute
     {
-        return Attribute::get(fn () => $this->image_url ? Storage::url($this->image_url) : null);
+        return Attribute::get(fn () => Media::url($this->image_url, 'large'));
+    }
+
+    protected function thumbUrl(): Attribute
+    {
+        return Attribute::get(fn () => Media::url($this->image_url, 'thumb'));
     }
 }

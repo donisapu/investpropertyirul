@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LandingPage;
 use App\Models\Landmark;
 use App\Models\SliderImage;
+use App\Jobs\GenerateImageVariants;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -65,6 +66,7 @@ class LandingSettingController extends AdminController
                     Storage::disk('public')->delete($setting->hero_path);
                 }
                 $data['hero_path'] = $request->file('hero_path')->store('website/hero', 'public');
+                GenerateImageVariants::dispatchAfterResponse($data['hero_path']);
             }
 
             // Upload Mapping Image baru
@@ -73,12 +75,14 @@ class LandingSettingController extends AdminController
                     Storage::disk('public')->delete($setting->mapping_path);
                 }
                 $data['mapping_path'] = $request->file('mapping_path')->store('website/mapping', 'public');
+                GenerateImageVariants::dispatchAfterResponse($data['mapping_path']);
             }
 
             // Simpan Landmark baru jika ada upload images[]
             if ($request->hasFile('images')) {
                 foreach ($request->file('images') as $index => $image) {
                     $path = $image->store('website/landmarks/images', 'public');
+                    GenerateImageVariants::dispatchAfterResponse($path);
 
                     Landmark::create([
                         'name' => $request->input("name.$index", 'Landmark'),
@@ -91,6 +95,7 @@ class LandingSettingController extends AdminController
             if ($request->hasFile('sliders')) {
                 foreach ($request->file('sliders') as $index => $image) {
                     $path = $image->store('website/sliders/image', 'public');
+                    GenerateImageVariants::dispatchAfterResponse($path);
 
                     SliderImage::create([
                         'image_path' => $path,

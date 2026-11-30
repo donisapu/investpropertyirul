@@ -22,9 +22,9 @@ const CAPABILITIES = [
 
 export default function Hero({ landings, settings, sliders }) {
     const heroImage = landings?.hero_path
-        ? `/storage/${landings.hero_path}`
+        ? landings.hero_url
         : sliders && sliders.length > 0
-        ? `/storage/${sliders[0].image_path}`
+        ? sliders[0].large_url
         : "/storage/default-hero.jpg";
 
     /*

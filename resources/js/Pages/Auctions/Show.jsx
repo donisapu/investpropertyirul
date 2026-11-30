@@ -166,6 +166,8 @@ export default function Show({ auction, participation }) {
                                                     <img
                                                         src={img}
                                                         alt={`${property.property_name} ${idx + 2}`}
+                                                        loading="lazy"
+                                                        decoding="async"
                                                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                                     />
                                                     {idx === 2 &&

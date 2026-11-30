@@ -8,6 +8,7 @@ use App\Models\PropertyImage;
 use App\Traits\AdminDataTable;
 use App\Support\MapEmbed;
 use App\Support\MapLinkResolver;
+use App\Jobs\GenerateImageVariants;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -59,7 +60,7 @@ class PropertiesController extends AdminController
                     $fail('Isi dengan link Google Maps (Bagikan > Salin link, atau Sematkan peta).');
                 }
             }],
-            'images.*' => 'image|max:10240',
+            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:10240',
             'documents.*' => 'file|max:5120',
             'document_names.*' => 'nullable|string|max:255',
         ]);
@@ -91,6 +92,7 @@ class PropertiesController extends AdminController
                             "properties/{$property->id}/images",
                             'public'
                         );
+                        GenerateImageVariants::dispatchAfterResponse($path);
 
                         PropertyImage::create([
                             'property_id' => $property->id,
@@ -165,7 +167,7 @@ class PropertiesController extends AdminController
                     $fail('Isi dengan link Google Maps (Bagikan > Salin link, atau Sematkan peta).');
                 }
             }],
-            'images.*' => 'image|max:10240',
+            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:10240',
             'documents.*' => 'file|max:5120',
             'document_names.*' => 'nullable|string|max:255',
         ]);
@@ -196,6 +198,7 @@ class PropertiesController extends AdminController
                         "properties/{$property->id}/images",
                         'public'
                     );
+                    GenerateImageVariants::dispatchAfterResponse($path);
 
                     PropertyImage::create([
                         'property_id' => $property->id,
