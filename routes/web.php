@@ -41,7 +41,6 @@ use App\Models\Partner;
 use App\Models\SliderImage;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use App\Models\User;
 
 /*
@@ -55,13 +54,10 @@ use App\Models\User;
 |
 */
 
-Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
-    $request->fulfill();
-
-    $user = $request->user();
-
-    return redirect($user->redirectTo());
-})->middleware(['auth', 'signed'])->name('verification.verify');
+// Verification links sent before the auth screens moved to Inertia used this path. Same handler as
+// verification.verify (routes/auth.php), without a second route name so `route:cache` works.
+Route::get('/email/verify/{id}/{hash}', \App\Http\Controllers\Auth\VerifyEmailController::class)
+    ->middleware(['auth', 'signed', 'throttle:6,1']);
 
 Route::get('/', function () {
     $settings = WebsiteSetting::getSettings();
