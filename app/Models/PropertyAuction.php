@@ -91,6 +91,14 @@ class PropertyAuction extends Model
         return $query->whereNotIn('status', self::UNLISTED_STATUSES);
     }
 
+    /** Running and upcoming auctions before finished ones, which stay listed as a record. */
+    public function scopeOrderByOpenFirst(Builder $query): Builder
+    {
+        $open = implode(', ', array_map(fn (string $s) => "'{$s}'", self::OPEN_STATUSES));
+
+        return $query->orderByRaw("CASE WHEN status IN ({$open}) THEN 0 ELSE 1 END");
+    }
+
     /** Any public page; drafts are never shown. */
     public function scopePubliclyVisible(Builder $query): Builder
     {

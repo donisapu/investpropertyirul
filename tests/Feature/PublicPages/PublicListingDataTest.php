@@ -153,3 +153,16 @@ it('lists auctions on /auctions except drafts and cancelled ones', function () {
 it('answers 404 for a draft auction', function () {
     $this->get(route('auctions.show', pubAuction([], ['status' => 'draft'])))->assertNotFound();
 });
+
+it('lists running and upcoming auctions before finished ones', function () {
+    pubAuction(['property_name' => 'Selesai'], ['status' => 'completed', 'date_start' => now()->subMonth()]);
+    pubAuction(['property_name' => 'Tanpa pemenang'], ['status' => 'no_winner', 'date_start' => now()->subWeeks(2)]);
+    pubAuction(['property_name' => 'Segera'], ['status' => 'upcoming', 'date_start' => now()->addDay()]);
+    pubAuction(['property_name' => 'Berjalan'], ['status' => 'active', 'date_start' => now()->subDay()]);
+
+    $this->get(route('auctions.index'))->assertInertia(function (Assert $page) {
+        $rows = collect($page->toArray()['props']['auctions']['data']);
+        expect($rows->pluck('property.property_name')->all())->toBe(['Berjalan', 'Segera', 'Selesai', 'Tanpa pemenang'])
+            ->and($rows->pluck('status')->all())->toBe(['active', 'upcoming', 'completed', 'no_winner']);
+    });
+});

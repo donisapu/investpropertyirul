@@ -10,19 +10,8 @@ import RichText from "@/Components/Property/RichText";
 import SpecGrid from "@/Components/Property/SpecGrid";
 import Badge from "@/Components/UI/Badge";
 import Tabs from "@/Components/UI/Tabs";
+import { auctionStatus } from "@/lib/auctionStatus";
 import { publicWhatsappUrl } from "@/lib/whatsapp";
-
-const STATUS = {
-    upcoming: ["Akan dibuka", "warn"],
-    active: ["Berlangsung", "success"],
-    closed: ["Ditutup", "neutral"],
-    awaiting_payment: ["Selesai", "neutral"],
-    completed: ["Selesai", "neutral"],
-    no_winner: ["Selesai", "neutral"],
-    defaulted: ["Selesai", "neutral"],
-    cancelled: ["Dibatalkan", "danger"],
-    suspended: ["Ditangguhkan", "warn"],
-};
 
 const sqm = (value) => (value ? `${value} m²` : null);
 
@@ -30,7 +19,7 @@ const sqm = (value) => (value ? `${value} m²` : null);
 export default function Show({ auction, participation }) {
     const { settings } = usePage().props;
     const property = auction.property;
-    const [statusLabel, statusTone] = STATUS[auction.status] ?? [auction.status, "neutral"];
+    const status = auctionStatus(auction.status);
     const documents = property.documents.map((doc) => ({ name: doc.document_name, url: doc.url }));
 
     return (
@@ -52,7 +41,7 @@ export default function Show({ auction, participation }) {
                     <div className="space-y-6 lg:col-span-2">
                         <header>
                             <div className="mb-3 flex flex-wrap items-center gap-2">
-                                <Badge tone={statusTone}>{statusLabel}</Badge>
+                                <Badge tone={status.tone}>{status.label}</Badge>
                                 <Badge tone="dark">{auction.type_label ?? auction.type}</Badge>
                             </div>
                             <h1 className="mb-2 text-3xl font-black leading-tight text-ink md:text-4xl">

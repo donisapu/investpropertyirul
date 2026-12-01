@@ -54,7 +54,9 @@ export default function PropertyCard({ card }) {
                 <ImageWithFallback
                     src={card.image}
                     alt={card.name}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 ${
+                        card.status?.finished ? "grayscale" : ""
+                    }`}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent" />
                 <div className="absolute left-4 top-4 flex flex-wrap gap-2">
@@ -62,6 +64,7 @@ export default function PropertyCard({ card }) {
                         {card.kind}
                     </Badge>
                     {card.booked && <Badge tone="warn">Sudah dibooking</Badge>}
+                    {card.status && <Badge tone={card.status.tone}>{card.status.label}</Badge>}
                 </div>
                 <div className="absolute bottom-4 left-4 right-4">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-cream/80">{card.priceLabel}</p>

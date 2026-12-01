@@ -116,6 +116,14 @@ describe("public listing pages", () => {
         expect(screen.getByText("Rp 500.000.000")).toBeInTheDocument();
     });
 
+    it("marks a finished auction on its card", () => {
+        render(<AuctionIndex auctions={paged([{ ...auctionCard, status: "completed" }])} />);
+
+        expect(screen.getByText("Terjual")).toBeInTheDocument();
+        expect(screen.getByText(/Lihat Hasil Lelang/)).toBeInTheDocument();
+        expect(screen.getByRole("img", { name: "Villa Lelang" })).toHaveClass("grayscale");
+    });
+
     it("shows an auction with its tabs, skipping empty ones", () => {
         render(
             <AuctionShow

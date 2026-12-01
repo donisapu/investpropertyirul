@@ -4,6 +4,7 @@ import PublicLayout from "@/Layouts/PublicLayout";
 import PropertyCard from "@/Components/Property/PropertyCard";
 import EmptyState from "@/Components/UI/EmptyState";
 import Pagination from "@/Components/UI/Pagination";
+import { auctionStatus } from "@/lib/auctionStatus";
 import { formatRupiah } from "@/lib/money";
 
 /** Card shape for an auction on /auctions (App\Http\Resources\Public\AuctionCardResource). */
@@ -14,8 +15,11 @@ function fromAuction(auction) {
         ? new Date(auction.date_start).toLocaleDateString("id-ID", { dateStyle: "medium" })
         : null;
 
+    const status = auctionStatus(auction.status);
+
     return {
         href: route("auctions.show", auction.id),
+        status,
         auction: true,
         kind: auction.type_label ?? auction.type,
         name: property.property_name,
@@ -30,7 +34,7 @@ function fromAuction(auction) {
             bathroom: property.bathroom,
             area: property.land_area ? `${property.land_area} m²` : null,
         },
-        cta: "Lihat Lelang",
+        cta: status.finished ? "Lihat Hasil Lelang" : "Lihat Lelang",
     };
 }
 

@@ -20,6 +20,7 @@ class AuctionController extends Controller
     {
         $auctions = PropertyAuction::with(['property.images'])
             ->listed()
+            ->orderByOpenFirst()
             ->orderBy('date_start')
             ->orderBy('id')
             ->paginate(9)
