@@ -217,7 +217,7 @@ export default function Footer({ settings }) {
                         &copy; {new Date().getFullYear()} {siteName}. All rights
                         reserved.
                     </p>
-                    <div className="flex gap-8">
+                    <div className="flex flex-wrap gap-x-8">
                         <a
                             href="/privacy"
                             className="-my-3 inline-flex min-h-[44px] items-center py-3 transition-colors hover:text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
@@ -229,6 +229,18 @@ export default function Footer({ settings }) {
                             className="-my-3 inline-flex min-h-[44px] items-center py-3 transition-colors hover:text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                         >
                             Terms &amp; Conditions
+                        </a>
+                        <a
+                            href={safeRoute("refund-policy", "/kebijakan-refund")}
+                            className="-my-3 inline-flex min-h-[44px] items-center py-3 transition-colors hover:text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                        >
+                            Kebijakan Refund
+                        </a>
+                        <a
+                            href={safeRoute("contact", "/kontak")}
+                            className="-my-3 inline-flex min-h-[44px] items-center py-3 transition-colors hover:text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                        >
+                            Kontak
                         </a>
                     </div>
                 </div>

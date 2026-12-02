@@ -137,6 +137,9 @@ Route::get('/privacy', function () {
     return Inertia::render('PrivacyPolicy', ['settings' => $settings]);
 })->name('privacy');
 
+Route::inertia('/kebijakan-refund', 'RefundPolicy')->name('refund-policy');
+Route::inertia('/kontak', 'Contact')->name('contact');
+
 Route::post('/xendit/webhook', [PaymentController::class, 'callback']);
 // Payout results from Xendit. Token-checked in the controller; no session, CSRF or Inertia.
 Route::post('/xendit/webhook/payout', \App\Http\Controllers\Webhook\XenditPayoutWebhookController::class)

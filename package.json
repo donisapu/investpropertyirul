@@ -5,7 +5,7 @@
         "dev": "vite",
         "build": "vite build",
         "lint": "eslint resources/js",
-        "format": "prettier --write \"resources/js/{Components/UI,Components/Property,Pages/Auctions,Pages/PropertyForSale,Pages/__tests__,hooks,lib,test}/**/*.{js,jsx}\"",
+        "format": "prettier --write \"resources/js/{Components/UI,Components/Property,Components/Legal,Pages/Auctions,Pages/PropertyForSale,Pages/__tests__,hooks,lib,test}/**/*.{js,jsx}\"",
         "test": "vitest run",
         "test:watch": "vitest",
         "smoke": "node scripts/smoke.mjs"
