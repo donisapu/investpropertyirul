@@ -18,3 +18,12 @@ it('shows the contact page with the shared settings', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Contact')->has('settings'));
 });
+
+it('shows the terms and privacy pages', function (string $url, string $component) {
+    $this->get($url)
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component($component));
+})->with([
+    ['/terms', 'TermAndConditions'],
+    ['/privacy', 'PrivacyPolicy'],
+]);

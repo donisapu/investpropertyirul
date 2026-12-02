@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import RefundPolicy from "@/Pages/RefundPolicy";
 import Contact, { displayPhone } from "@/Pages/Contact";
+import TermsAndConditions from "@/Pages/TermAndConditions";
+import PrivacyPolicy from "@/Pages/PrivacyPolicy";
 import { page } from "@/test/inertia";
 
 vi.mock("@inertiajs/react", () => import("@/test/inertia"));
@@ -43,5 +45,21 @@ describe("Contact", () => {
 
     it("formats Indonesian numbers for display", () => {
         expect(displayPhone("+62 851 1785 1818")).toBe("0851-1785-1818");
+    });
+});
+
+describe("legal pages", () => {
+    // Payment providers review these pages: they must describe property sales only.
+    it.each([
+        ["Terms", TermsAndConditions],
+        ["Privacy", PrivacyPolicy],
+        ["Refund", RefundPolicy],
+    ])("%s page says nothing about investment products", (_name, Page) => {
+        const { container } = render(<Page />);
+        const text = container.textContent.replace("PT Gemilang Arta Investasi", "");
+
+        expect(text).not.toMatch(
+            /investasi|investor|token|crowdfunding|urun dana|dividen|yield|imbal hasil|bagi hasil/i,
+        );
     });
 });

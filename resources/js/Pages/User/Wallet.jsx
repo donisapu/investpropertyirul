@@ -96,7 +96,7 @@ export default function Wallet({
                 <header className="hero-step hero-step-1 mb-6 lg:mb-8">
                     <h1 className="text-2xl font-extrabold text-ink sm:text-[30px]">Wallet</h1>
                     <p className="mt-2 max-w-xl text-sm font-medium text-ink-soft">
-                        Saldo dari pengembalian booking fee, deposit lelang, dan bagi hasil. Tarik ke rekening bank kamu kapan saja.
+                        Saldo dari pengembalian booking fee dan deposit lelang. Tarik ke rekening bank kamu kapan saja.
                     </p>
                 </header>
 

@@ -14,6 +14,8 @@ const STRICT = [
     "resources/js/Components/Legal/**",
     "resources/js/Pages/RefundPolicy.jsx",
     "resources/js/Pages/Contact.jsx",
+    "resources/js/Pages/TermAndConditions.jsx",
+    "resources/js/Pages/PrivacyPolicy.jsx",
     "resources/js/Layouts/AuthLayout.jsx",
     "resources/js/Pages/Auth/**",
     "resources/js/Pages/Auctions/**",

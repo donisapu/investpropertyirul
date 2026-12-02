@@ -1,205 +1,147 @@
-import React from "react";
-import PublicLayout from "@/Layouts/PublicLayout";
-import { Head, Link } from "@inertiajs/react";
-import {
-    ShieldCheck,
-    Lock,
-    Database,
-    Eye,
-    UserCheck,
-    Share2,
-    HelpCircle,
-} from "lucide-react";
+import { Link } from "@inertiajs/react";
+import LegalPage, { LegalSection } from "@/Components/Legal/LegalPage";
 
-export default function PrivacyPolicy({ auth, settings }) {
-    const sections = [
-        {
-            id: "pengumpulan-data",
-            icon: <Database className="w-6 h-6 text-gold-ink" />,
-            title: "1. Informasi yang Kami Kumpulkan",
-            content: (
-                <div className="space-y-3 text-ink-soft leading-relaxed">
-                    <p>
-                        Untuk menyediakan layanan investasi properti ter-tokenisasi, urun dana (<em>crowdfunding</em>), 
-                        serta transaksi lelang di <strong>Gain Properties</strong> (
-                        <a
-                            href="https://gainproperties.id"
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-gold-ink underline"
-                        >
-                            https://gainproperties.id
-                        </a>
-                        ), kami mengumpulkan data pribadi berikut:
-                    </p>
-                    <ul className="list-disc pl-5 space-y-2">
-                        <li>
-                            <strong>Data Identitas & KYC:</strong> Nama lengkap, foto KTP/Paspor, Nomor Pokok Wajib Pajak (NPWP), dan verifikasi wajah untuk kepatuhan hukum anti-pencucian uang.
-                        </li>
-                        <li>
-                            <strong>Data Kontak:</strong> Alamat email aktif, nomor telepon/WhatsApp, dan alamat domisili.
-                        </li>
-                        <li>
-                            <strong>Data Finansial & Transaksi:</strong> Riwayat pembelian lot/token, riwayat penyaluran dana proyek, serta informasi akun dompet digital/rekening bank penarikan hasil.
-                        </li>
-                    </ul>
-                </div>
-            ),
-        },
-        {
-            id: "penggunaan-data",
-            icon: <Eye className="w-6 h-6 text-gold-ink" />,
-            title: "2. Penggunaan Informasi Pengguna",
-            content: (
-                <div className="space-y-3 text-ink-soft leading-relaxed">
-                    <p>
-                        Seluruh data yang dikumpulkan akan digunakan secara profesional untuk keperluan operasional platform, antara lain:
-                    </p>
-                    <ul className="list-disc pl-5 space-y-2">
-                        <li>Memproses verifikasi akun dan uji tuntas (<em>due diligence</em>) investor.</li>
-                        <li>Mengelola pencatatan kepemilikan token ekuitas properti dan distribusi dividen/yield.</li>
-                        <li>Mengirimkan pembaruan status proyek, laporan keuangan properti, dan pemberitahuan transaksi penting.</li>
-                        <li>Mematuhi regulasi hukum dan pelaporan pajak yang berlaku di Indonesia.</li>
-                    </ul>
-                </div>
-            ),
-        },
-        {
-            id: "keamanan-data",
-            icon: <Lock className="w-6 h-6 text-gold-ink" />,
-            title: "3. Keamanan & Perlindungan Data",
-            content: (
-                <div className="space-y-3 text-ink-soft leading-relaxed">
-                    <p>
-                        Kami berkomitmen menjaga keamanan data pribadi Anda dengan menerapkan standar teknis yang ketat:
-                    </p>
-                    <ul className="list-disc pl-5 space-y-2">
-                        <li>Enkripsi data sensitif (seperti dokumen KYC dan rincian finansial) saat transit maupun penyimpanan.</li>
-                        <li>Pembatasan akses internal ketat hanya kepada petugas yang berwenang.</li>
-                        <li>Penggunaan gerbang pembayaran (<em>payment gateway</em>) resmi dan terenkripsi untuk setiap transaksi keuangan.</li>
-                    </ul>
-                </div>
-            ),
-        },
-        {
-            id: "pembagian-data",
-            icon: <Share2 className="w-6 h-6 text-gold-ink" />,
-            title: "4. Pembagian Informasi kepada Pihak Ketiga",
-            content: (
-                <div className="space-y-3 text-ink-soft leading-relaxed">
-                    <p>
-                        Gain Properties tidak memperjualbelikan data pribadi Anda. Kami hanya membagikan informasi kepada pihak ketiga dalam kondisi berikut:
-                    </p>
-                    <ul className="list-disc pl-5 space-y-2">
-                        <li>Mitra lembaga keuangan/payment gateway resmi untuk pemrosesan pembayaran.</li>
-                        <li>Otoritas penegak hukum atau instansi pemerintah jika diwajibkan oleh undang-undang yang berlaku di Republik Indonesia.</li>
-                    </ul>
-                </div>
-            ),
-        },
-        {
-            id: "hak-pengguna",
-            icon: <UserCheck className="w-6 h-6 text-gold-ink" />,
-            title: "5. Hak Pengguna atas Data Pribadi",
-            content: (
-                <div className="space-y-3 text-ink-soft leading-relaxed">
-                    <p>
-                        Sebagai pengguna platform, Anda memiliki hak untuk:
-                    </p>
-                    <ul className="list-disc pl-5 space-y-2">
-                        <li>Mengakses, memperbarui, atau memperbaiki kesalahan data profil Anda melalui pengaturan akun.</li>
-                        <li>Mengajukan permohonan penutupan akun dan penghapusan data (dengan tetap tunduk pada ketentuan retensi arsip hukum keuangan).</li>
-                    </ul>
-                </div>
-            ),
-        },
-    ];
+const A = "font-semibold text-gold-ink underline";
 
+export default function PrivacyPolicy() {
     return (
-        <PublicLayout auth={auth} settings={settings}>
-            <Head title="Kebijakan Privasi - Gain Properties" />
+        <LegalPage
+            title="Kebijakan Privasi"
+            eyebrow="Perlindungan Data"
+            intro="Cara Gain Properties mengumpulkan, memakai, dan melindungi data pribadi Anda."
+            updated="2 Desember 2026"
+        >
+            <LegalSection id="pendahuluan" title="1. Pendahuluan">
+                <p>
+                    Kebijakan Privasi ini berlaku untuk situs <strong>gainproperties.id</strong> yang dikelola oleh PT
+                    Gemilang Arta Investasi (&ldquo;Gain Properties&rdquo; atau &ldquo;kami&rdquo;). Kami memproses data
+                    pribadi sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.
+                </p>
+                <p>
+                    Dengan membuat akun atau memakai layanan kami, Anda menyetujui pemrosesan data sesuai kebijakan ini.
+                </p>
+            </LegalSection>
 
-            {/* Hero Section */}
-            <div className="bg-ink text-cream pt-24 pb-16 px-4 border-b border-ink-soft/30">
-                <div className="max-w-4xl mx-auto text-center">
-                    <div className="inline-flex items-center gap-2 bg-gold-line/10 border border-gold/40 text-gold text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-6">
-                        <ShieldCheck className="w-4 h-4 text-gold" />
-                        Privacy & Security
-                    </div>
-                    <h1 className="text-3xl md:text-5xl font-extrabold mb-4 tracking-tight">
-                        Kebijakan{" "}
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-gold-ink via-gold to-gold-ink">
-                            Privasi
-                        </span>
-                    </h1>
-                    <p className="text-cream/70 text-base md:text-lg max-w-2xl mx-auto">
-                        Komitmen kami dalam melindungi kerahasiaan, keamanan, dan privasi data pribadi Anda saat menggunakan platform Gain Properties.
-                    </p>
-                    <p className="text-xs text-cream/50 mt-4 font-mono">
-                        Terakhir Diperbarui: 13 September 2026
-                    </p>
-                </div>
-            </div>
+            <LegalSection id="data" title="2. Data yang kami kumpulkan">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        <strong>Data akun:</strong> alamat email dan kata sandi. Kata sandi disimpan dalam bentuk
+                        terenkripsi dan tidak dapat dibaca oleh tim kami.
+                    </li>
+                    <li>
+                        <strong>Data profil:</strong> nama lengkap dan nomor WhatsApp. Jika Anda mengisinya, juga
+                        tanggal lahir, jenis kelamin, status pernikahan, nama ibu kandung, dan foto profil.
+                    </li>
+                    <li>
+                        <strong>Data transaksi:</strong> riwayat booking, jumlah dan status pembayaran, serta riwayat
+                        saldo dan penarikan.
+                    </li>
+                    <li>
+                        <strong>Data rekening bank:</strong> nama bank, nomor rekening, dan nama pemilik rekening untuk
+                        penarikan saldo.
+                    </li>
+                    <li>
+                        <strong>Data teknis:</strong> alamat IP, jenis peramban, dan cookie sesi yang diperlukan agar
+                        Anda tetap masuk dan situs tetap aman.
+                    </li>
+                </ul>
+                <p>
+                    Kami <strong>tidak</strong> menyimpan nomor kartu kredit, PIN, atau data login e-wallet Anda. Data
+                    tersebut diproses langsung oleh penyedia jasa pembayaran kami.
+                </p>
+            </LegalSection>
 
-            {/* Content Section */}
-            <div className="py-16 bg-cream-deep px-4">
-                <div className="max-w-4xl mx-auto space-y-8">
-                    {/* Ringkasan Banner */}
-                    <div className="bg-cream-sink border border-gold-line rounded-2xl p-6 flex items-start gap-4 shadow-sm">
-                        <HelpCircle className="w-6 h-6 text-gold-ink flex-shrink-0 mt-0.5" />
-                        <div className="text-sm text-ink leading-relaxed">
-                            <strong className="font-bold">Komitmen Privasi:</strong> Kami menghargai kepercayaan Anda. Seluruh informasi pribadi yang Anda berikan dikelola dengan prinsip transparansi dan perlindungan data yang ketat.
-                        </div>
-                    </div>
+            <LegalSection id="penggunaan" title="3. Cara kami memakai data">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>membuat dan mengelola akun Anda;</li>
+                    <li>memproses booking, pembayaran, refund, dan penarikan saldo;</li>
+                    <li>menghubungi Anda tentang booking dan proses jual beli properti;</li>
+                    <li>mencegah penipuan dan menjaga keamanan layanan;</li>
+                    <li>memenuhi kewajiban hukum, termasuk perpajakan dan pencegahan pencucian uang.</li>
+                </ul>
+                <p>Kami tidak menjual data pribadi Anda kepada siapa pun.</p>
+            </LegalSection>
 
-                    {/* Loop Dokumen Kebijakan */}
-                    <div className="space-y-6">
-                        {sections.map((section) => (
-                            <div
-                                key={section.id}
-                                id={section.id}
-                                className="bg-cream rounded-2xl p-6 md:p-8 shadow-sm border border-gold-line hover:shadow-md transition-shadow"
-                            >
-                                <div className="flex items-center gap-3 mb-4 pb-3 border-b border-gold-line">
-                                    <div className="p-2 bg-cream-sink rounded-xl">
-                                        {section.icon}
-                                    </div>
-                                    <h2 className="text-xl md:text-2xl font-bold text-ink">
-                                        {section.title}
-                                    </h2>
-                                </div>
-                                {section.content}
-                            </div>
-                        ))}
-                    </div>
+            <LegalSection id="berbagi" title="4. Pihak yang menerima data">
+                <p>Kami hanya membagikan data yang diperlukan kepada:</p>
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                        <strong>Xendit</strong>, penyedia jasa pembayaran, untuk memproses pembayaran, refund, dan
+                        penarikan saldo;
+                    </li>
+                    <li>
+                        <strong>Penjual, developer, notaris, atau PPAT</strong> yang terlibat dalam transaksi Anda,
+                        untuk menyiapkan PPJB atau AJB;
+                    </li>
+                    <li>
+                        <strong>Penyedia layanan teknis</strong>, seperti server dan pengiriman email, yang bekerja atas
+                        nama kami dan wajib menjaga kerahasiaan data;
+                    </li>
+                    <li>
+                        <strong>Instansi pemerintah atau penegak hukum</strong>, jika diwajibkan oleh hukum.
+                    </li>
+                </ul>
+            </LegalSection>
 
-                    {/* Footer Contact Box */}
-                    <div className="bg-ink text-cream rounded-2xl p-8 border border-ink-soft/30 text-center space-y-4">
-                        <h3 className="text-xl font-bold text-cream">
-                            Ada Pertanyaan Terkait Keamanan Data?
-                        </h3>
-                        <p className="text-cream/70 text-sm max-w-xl mx-auto">
-                            Jika Anda memiliki pertanyaan atau kekhawatiran mengenai pemrosesan data pribadi Anda, silakan hubungi tim privasi kami.
-                        </p>
-                        <div className="pt-2 flex flex-col sm:flex-row gap-4 justify-center">
-                            <a
-                                href="https://gainproperties.id"
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center justify-center px-6 py-3 bg-gold hover:bg-gold-ink text-ink font-bold rounded-xl transition-all shadow-md text-sm uppercase tracking-wider"
-                            >
-                                Hubungi Tim Privasi
-                            </a>
-                            <Link
-                                href={route("terms")}
-                                className="inline-flex items-center justify-center px-6 py-3 bg-transparent border border-ink-soft/40 hover:border-gold text-cream font-bold rounded-xl transition-colors text-sm"
-                            >
-                                Lihat Syarat &amp; Ketentuan
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </PublicLayout>
+            <LegalSection id="keamanan" title="5. Keamanan data">
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>Semua data dikirim melalui koneksi terenkripsi (HTTPS).</li>
+                    <li>Akses ke data pribadi dibatasi hanya untuk petugas yang berwenang.</li>
+                    <li>Pembayaran diproses oleh penyedia jasa pembayaran berizin Bank Indonesia.</li>
+                </ul>
+                <p>
+                    Tidak ada sistem yang sepenuhnya aman. Jika terjadi kegagalan pelindungan data yang berdampak pada
+                    Anda, kami akan memberi tahu Anda sesuai ketentuan hukum yang berlaku.
+                </p>
+            </LegalSection>
+
+            <LegalSection id="penyimpanan" title="6. Lama penyimpanan data">
+                <p>
+                    Kami menyimpan data selama akun Anda aktif. Setelah akun ditutup, kami tetap menyimpan catatan
+                    transaksi selama diwajibkan oleh peraturan, misalnya untuk keperluan perpajakan. Data lain kami
+                    hapus atau anonimkan.
+                </p>
+            </LegalSection>
+
+            <LegalSection id="hak" title="7. Hak Anda">
+                <p>Sesuai Undang-Undang Pelindungan Data Pribadi, Anda berhak:</p>
+                <ul className="list-disc space-y-2 pl-5">
+                    <li>mengetahui dan meminta salinan data pribadi Anda;</li>
+                    <li>memperbaiki data yang salah atau tidak lengkap;</li>
+                    <li>meminta penghapusan data dan penutupan akun;</li>
+                    <li>menarik persetujuan pemrosesan data.</li>
+                </ul>
+                <p>
+                    Anda dapat memperbarui sebagian besar data di halaman Pengaturan akun. Untuk permintaan lain,
+                    hubungi kami melalui halaman{" "}
+                    <Link href={route("contact")} className={A}>
+                        Kontak
+                    </Link>
+                    . Kami akan merespons dalam 3 x 24 jam. Penarikan persetujuan atau penghapusan data dapat membuat
+                    sebagian layanan tidak dapat Anda pakai.
+                </p>
+            </LegalSection>
+
+            <LegalSection id="perubahan" title="8. Perubahan kebijakan">
+                <p>
+                    Kami dapat mengubah Kebijakan Privasi ini. Versi terbaru selalu tersedia di halaman ini dengan
+                    tanggal pembaruan di bagian atas.
+                </p>
+            </LegalSection>
+
+            <LegalSection id="kontak" title="9. Hubungi kami">
+                <p>
+                    Untuk pertanyaan tentang data pribadi Anda, silakan hubungi kami melalui halaman{" "}
+                    <Link href={route("contact")} className={A}>
+                        Kontak
+                    </Link>
+                    . Baca juga{" "}
+                    <Link href={route("terms")} className={A}>
+                        Syarat & Ketentuan
+                    </Link>
+                    .
+                </p>
+            </LegalSection>
+        </LegalPage>
     );
 }

@@ -127,15 +127,8 @@ Route::get('/how-to-invest', function () {
     return Inertia::render('HowToInvest', ['settings' => $settings]);
 })->name('how-to-invest')->middleware('feature:investment,crowdfunding');
 
-Route::get('/terms', function () {
-    $settings = WebsiteSetting::getSettings();
-    return Inertia::render('TermAndConditions', ['settings' => $settings]);
-})->name('terms');
-
-Route::get('/privacy', function () {
-    $settings = WebsiteSetting::getSettings();
-    return Inertia::render('PrivacyPolicy', ['settings' => $settings]);
-})->name('privacy');
+Route::inertia('/terms', 'TermAndConditions')->name('terms');
+Route::inertia('/privacy', 'PrivacyPolicy')->name('privacy');
 
 Route::inertia('/kebijakan-refund', 'RefundPolicy')->name('refund-policy');
 Route::inertia('/kontak', 'Contact')->name('contact');
