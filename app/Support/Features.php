@@ -19,7 +19,21 @@ final class Features
     /** Deposit, bidding and settlement on the website. Off: auctions are handled over WhatsApp. */
     public const AUCTION_ONLINE = 'auction_online';
 
-    public const ALL = [self::INVESTMENT, self::CROWDFUNDING, self::AUCTION_ONLINE];
+    /** Partner logos, Komdigi/KAN badges and homepage figures. Off until the client has proof. */
+    public const PARTNERS = 'partners';
+
+    public const CERTIFICATIONS = 'certifications';
+
+    public const STATS = 'stats';
+
+    public const ALL = [
+        self::INVESTMENT,
+        self::CROWDFUNDING,
+        self::AUCTION_ONLINE,
+        self::PARTNERS,
+        self::CERTIFICATIONS,
+        self::STATS,
+    ];
 
     public static function enabled(string $feature): bool
     {

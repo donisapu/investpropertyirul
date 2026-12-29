@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\DeveloperProject;
 use App\Models\DeveloperProjectImage;
-use App\Models\Partner;
 use App\Support\Media;
 use Inertia\Inertia;
 
@@ -30,7 +29,6 @@ class PublicProjectController extends Controller
                 'highlights' => collect([$project->highlight_path, $project->highlight_1_path])->filter()->map(fn ($p) => Media::url($p, 'large'))->values(),
                 'gallery' => $gallery->filter()->map(fn ($p) => Media::url($p, 'thumb'))->values(),
             ],
-            'partners' => Partner::all(),
         ]);
     }
 

@@ -37,7 +37,6 @@ use App\Models\DeveloperProject;
 use App\Models\LandingPage;
 use App\Models\Landmark;
 use App\Models\WebsiteSetting;
-use App\Models\Partner;
 use App\Models\SliderImage;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -62,14 +61,12 @@ Route::get('/email/verify/{id}/{hash}', \App\Http\Controllers\Auth\VerifyEmailCo
 Route::get('/', function () {
     $settings = WebsiteSetting::getSettings();
     $landings = LandingPage::getSettings();
-    $partners = Partner::all();
     $landmark = Landmark::all();
     $sliders  = SliderImage::all();
     $project = DeveloperProject::take(4)->get();
     $campaign = Campaign::visible(); // expired campaigns and hidden products drop off the homepage
     return Inertia::render('Welcome', [
         'settings' => $settings,
-        'partners' => $partners,
         'landings' => $landings,
         'projects'  => $project,
         'landmarks'  => $landmark,

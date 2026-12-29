@@ -1,5 +1,5 @@
 import { Link, usePage } from "@inertiajs/react";
-import { visibleItems } from "@/lib/features";
+import { isEnabled, visibleItems } from "@/lib/features";
 
 /*
  * Footer — mengikuti mockup Figma.
@@ -105,29 +105,31 @@ export default function Footer({ settings }) {
                             </p>
                         )}
 
-                        <div className="flex flex-col gap-3">
-                            <p className="text-[10px] uppercase leading-4 tracking-[1px] text-gold">
-                                Registered &amp; Certified On
-                            </p>
-                            <div className="flex flex-wrap items-center gap-3">
-                                {CERTIFICATIONS.map((cert) => (
-                                    <a
-                                        key={cert.alt}
-                                        href={cert.href}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="flex items-center rounded-xl border border-white/10 bg-cream px-3.5 py-2.5 transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-                                    >
-                                        <img
-                                            src={cert.src}
-                                            alt={cert.alt}
-                                            loading="lazy"
-                                            className="h-[35px] w-auto max-w-[72px] object-contain"
-                                        />
-                                    </a>
-                                ))}
+                        {isEnabled(features, "certifications") && (
+                            <div className="flex flex-col gap-3">
+                                <p className="text-[10px] uppercase leading-4 tracking-[1px] text-gold">
+                                    Registered &amp; Certified On
+                                </p>
+                                <div className="flex flex-wrap items-center gap-3">
+                                    {CERTIFICATIONS.map((cert) => (
+                                        <a
+                                            key={cert.alt}
+                                            href={cert.href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="flex items-center rounded-xl border border-white/10 bg-cream px-3.5 py-2.5 transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                                        >
+                                            <img
+                                                src={cert.src}
+                                                alt={cert.alt}
+                                                loading="lazy"
+                                                className="h-[35px] w-auto max-w-[72px] object-contain"
+                                            />
+                                        </a>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </div>
 
                     {/* Explore */}

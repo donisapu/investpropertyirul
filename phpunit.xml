@@ -44,5 +44,8 @@
         <env name="FEATURE_INVESTMENT" value="true" force="true"/>
         <env name="FEATURE_CROWDFUNDING" value="true" force="true"/>
         <env name="FEATURE_AUCTION_ONLINE" value="true" force="true"/>
+        <env name="FEATURE_PARTNERS" value="false" force="true"/>
+        <env name="FEATURE_CERTIFICATIONS" value="false" force="true"/>
+        <env name="FEATURE_STATS" value="false" force="true"/>
     </php>
 </phpunit>

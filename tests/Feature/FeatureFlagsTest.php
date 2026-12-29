@@ -97,7 +97,14 @@ it('shares the flags with the frontend and drops campaigns of hidden products', 
     $campaign = flagsCampaignFor(DB::table('property_investments')->where('id', $investment)->value('property_id'));
 
     $this->get('/')->assertInertia(fn (Assert $page) => $page
-        ->where('features', ['investment' => false, 'crowdfunding' => false, 'auction_online' => true])
+        ->where('features', [
+            'investment' => false,
+            'crowdfunding' => false,
+            'auction_online' => true,
+            'partners' => false,
+            'certifications' => false,
+            'stats' => false,
+        ])
         ->where('campaigns', [])
     );
 
@@ -123,3 +130,12 @@ it('opens only the product that is switched on', function () {
     $this->get('/investments')->assertNotFound();
 });
 
+it('sends partner logos to the page only when partners are switched on', function () {
+    config(['features.partners' => false]);
+    \App\Models\Partner::create(['name' => 'Dummy Partner', 'image_url' => 'x.png']);
+
+    $this->get('/')->assertInertia(fn (Assert $page) => $page->where('partners', []));
+
+    config(['features.partners' => true]);
+    $this->get('/')->assertInertia(fn (Assert $page) => $page->has('partners', 1));
+});

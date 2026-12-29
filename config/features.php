@@ -22,4 +22,10 @@ return [
     // Online auctions (deposit, bidding, settlement through Xendit). Off until the client has
     // the licence (open auctions go through KPKNL): auction pages send buyers to WhatsApp.
     'auction_online' => (bool) env('FEATURE_AUCTION_ONLINE', false),
+
+    // Trust claims on the public pages. Off until the client can back them with real partners,
+    // registration numbers and figures (client's decision, 29 Dec 2026).
+    'partners' => (bool) env('FEATURE_PARTNERS', false),
+    'certifications' => (bool) env('FEATURE_CERTIFICATIONS', false),
+    'stats' => (bool) env('FEATURE_STATS', false),
 ];

@@ -1,5 +1,6 @@
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { isEnabled } from "@/lib/features";
 
 /*
  * Hero — mengikuti mockup Figma (export Pencil).
@@ -21,6 +22,7 @@ const CAPABILITIES = [
 ];
 
 export default function Hero({ landings, settings, sliders }) {
+    const { features } = usePage().props;
     const heroImage = landings?.hero_path
         ? landings.hero_url
         : sliders && sliders.length > 0
@@ -31,7 +33,7 @@ export default function Hero({ landings, settings, sliders }) {
      * Statistik hero di-hardcode atas permintaan klien.
      *
      * Angka-angka ini belum diverifikasi dan berasal dari mockup referensi.
-     * Ganti dengan angka yang dapat dibuktikan sebelum rilis publik.
+     * Disembunyikan (FEATURE_STATS) sampai ada angka yang dapat dibuktikan.
      */
     const stats = [
         { value: "250+", label: "Properties" },
@@ -157,7 +159,7 @@ export default function Hero({ landings, settings, sliders }) {
                  * Susunan berdampingan seperti desktop akan menumpuk jadi tiga
                  * baris dan memakan lebih dari 160px hanya untuk tiga angka.
                  */}
-                {stats.length > 0 && (
+                {isEnabled(features, "stats") && (
                     <dl className="hero-step hero-step-6 grid grid-cols-3 gap-x-4 gap-y-4 pb-2 pt-5 sm:flex sm:flex-wrap sm:gap-x-12">
                         {stats.map((stat) => (
                             <div

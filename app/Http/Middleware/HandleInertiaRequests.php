@@ -40,7 +40,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
-            'partners' => \App\Models\Partner::all(),
+            'partners' => fn () => \App\Support\Features::enabled('partners') ? \App\Models\Partner::all() : [],
             'campaigns' => fn () => \App\Models\Campaign::visible(),
             'features' => \App\Support\Features::toArray(),
             'settings' => \App\Models\WebsiteSetting::getSettings(),
