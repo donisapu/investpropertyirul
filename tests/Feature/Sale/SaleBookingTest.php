@@ -346,13 +346,44 @@ test('a listing with bookings cannot be deleted', function () {
     expect(PropertyConsignment::find($listing->id))->not->toBeNull();
 });
 
-test('a guest who wants to book logs in and lands back on the property', function () {
+test('a guest who wants to pay logs in and lands back on the checkout', function () {
     $listing = saleListing();
 
     $this->get(route('property-for-sale.book.login', $listing->id))->assertRedirect(route('login'));
 
     $this->actingAs(saleBuyer())->get(route('property-for-sale.book.login', $listing->id))
+        ->assertRedirect(route('property-for-sale.checkout', $listing->id));
+});
+
+test('a guest sees the checkout with the price and the booking fee', function () {
+    $listing = saleListing();
+
+    $this->get(route('property-for-sale.checkout', $listing->id))->assertInertia(fn ($page) => $page
+        ->component('PropertyForSale/Checkout')
+        ->where('property.name', 'Rumah Bintaro')
+        ->where('booking.fee_amount', 49000000)
+        ->where('booking.viewer', 'guest'));
+});
+
+test('a property that cannot be booked now has no checkout', function (array $overrides) {
+    $listing = saleListing($overrides);
+
+    $this->get(route('property-for-sale.checkout', $listing->id))
         ->assertRedirect(route('property-for-sale.show', $listing->id));
+})->with([
+    'no fee set' => [['booking_fee_percent' => null]],
+    'sold' => [['status' => 'sold']],
+]);
+
+test('a buyer who pays too late sees the reason on the property page', function () {
+    $listing = saleListing();
+    $this->actingAs(saleBuyer())->post(route('property-for-sale.book', $listing->id));
+
+    $this->actingAs(saleBuyer())->from(route('property-for-sale.checkout', $listing->id))
+        ->followingRedirects()->post(route('property-for-sale.book', $listing->id))
+        ->assertInertia(fn ($page) => $page->component('PropertyForSale/Show')
+            ->where('booking.state', 'taken')
+            ->where('errors.booking', 'Properti ini sedang dibooking pembeli lain.'));
 });
 
 test('the listing page marks a booked property and shows its booking fee', function () {

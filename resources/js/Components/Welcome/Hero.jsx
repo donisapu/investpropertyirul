@@ -17,7 +17,7 @@ const CAPABILITIES = [
     "Development",
     "Architecture",
     "Construction",
-    "Real Estate Agency",
+    "Property Sales",
 ];
 
 export default function Hero({ landings, settings, sliders }) {

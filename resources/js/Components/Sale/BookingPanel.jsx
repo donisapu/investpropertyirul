@@ -1,5 +1,4 @@
-import React, { useState } from "react";
-import { Link, router, usePage } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import FollowUpWhatsApp from "@/Components/FollowUpWhatsApp";
 import {
     BadgeCheck,
@@ -7,12 +6,10 @@ import {
     Clock,
     ExternalLink,
     Lock,
-    LogIn,
     MessageCircle,
     TimerOff,
     TriangleAlert,
     Undo2,
-    X,
 } from "lucide-react";
 
 const rupiah = (value) =>
@@ -53,18 +50,8 @@ const ghost =
  */
 export default function BookingPanel({ booking, consignmentId, whatsappUrl }) {
     const { errors } = usePage().props;
-    const [confirming, setConfirming] = useState(false);
-    const [sending, setSending] = useState(false);
     const mine = booking.booking;
     const canBook = ["available", "mine_expired", "mine_cancelled"].includes(booking.state);
-
-    const submit = () => {
-        router.post(route("property-for-sale.book", consignmentId), {}, {
-            onStart: () => setSending(true),
-            onFinish: () => setSending(false),
-            onError: () => setConfirming(false),
-        });
-    };
 
     const feeRow = (
         <div className="rounded-2xl bg-cream-sink p-4">
@@ -104,21 +91,10 @@ export default function BookingPanel({ booking, consignmentId, whatsappUrl }) {
             {canBook && (
                 <>
                     {feeRow}
-                    {booking.viewer === "buyer" && (
-                        <button type="button" className={primary} onClick={() => setConfirming(true)}>
+                    {booking.viewer !== "staff" && (
+                        <Link href={route("property-for-sale.checkout", consignmentId)} className={primary}>
                             <CalendarCheck size={18} aria-hidden="true" /> {booking.state === "available" ? "Booking Sekarang" : "Booking Lagi"}
-                        </button>
-                    )}
-                    {booking.viewer === "guest" && (
-                        <Link href={route("property-for-sale.book.login", consignmentId)} className={primary}>
-                            <LogIn size={18} aria-hidden="true" /> Masuk untuk Booking
                         </Link>
-                    )}
-                    {booking.viewer === "unverified" && (
-                        <Notice tone="warn" icon={TriangleAlert} title="Verifikasi email dulu">
-                            Booking hanya untuk akun yang emailnya sudah diverifikasi.{" "}
-                            <Link href={route("verification.notice")} className="font-bold underline">Kirim ulang email verifikasi</Link>
-                        </Notice>
                     )}
                     {booking.viewer === "staff" && (
                         <Notice tone="neutral" icon={Lock} title="Booking hanya untuk akun member" />
@@ -176,36 +152,9 @@ export default function BookingPanel({ booking, consignmentId, whatsappUrl }) {
             ) : (
                 whatsappUrl && (
                     <a href={whatsappUrl} target="_blank" rel="noreferrer" className={canBook || booking.state === "mine_pending" ? ghost : primary}>
-                        <MessageCircle size={18} aria-hidden="true" /> {booking.state === "unavailable" ? "Contact Agent" : "Tanya via WhatsApp"}
+                        <MessageCircle size={18} aria-hidden="true" /> {booking.state === "unavailable" ? "Hubungi Kami" : "Tanya via WhatsApp"}
                     </a>
                 )
-            )}
-
-            {confirming && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4" role="dialog" aria-modal="true" aria-labelledby="booking-confirm-title">
-                    <div className="w-full max-w-md rounded-[2rem] bg-cream p-7 shadow-2xl">
-                        <div className="flex items-start justify-between gap-4">
-                            <h2 id="booking-confirm-title" className="text-xl font-extrabold text-ink">Konfirmasi booking</h2>
-                            <button type="button" onClick={() => setConfirming(false)} aria-label="Tutup" className="text-ink-soft hover:text-ink">
-                                <X size={20} />
-                            </button>
-                        </div>
-                        <div className="mt-5">{feeRow}</div>
-                        {booking.terms && (
-                            <div className="mt-4">
-                                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Syarat booking</p>
-                                <p className="mt-1 whitespace-pre-line text-[13px] leading-relaxed text-ink-soft">{booking.terms}</p>
-                            </div>
-                        )}
-                        <p className="mt-4 text-[12px] text-ink-soft">Kamu akan diarahkan ke halaman pembayaran Xendit. Tagihan berlaku {booking.invoice_hours} jam.</p>
-                        <div className="mt-6 grid grid-cols-2 gap-3">
-                            <button type="button" className={ghost} onClick={() => setConfirming(false)}>Batal</button>
-                            <button type="button" className={primary} onClick={submit} disabled={sending}>
-                                {sending ? "Memproses…" : `Bayar ${rupiah(booking.fee_amount)}`}
-                            </button>
-                        </div>
-                    </div>
-                </div>
             )}
         </div>
     );

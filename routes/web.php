@@ -94,10 +94,11 @@ Route::middleware('feature:investment')->group(function () {
 
 Route::get('/property-for-sale', [PublicPropertyConsignmentController::class, 'index'])->name('property-for-sale.index');
 Route::get('/property-for-sale/{id}', [PublicPropertyConsignmentController::class, 'show'])->name('property-for-sale.show')->where('id', '[0-9]+');
+Route::get('/property-for-sale/{id}/checkout', [PublicPropertyConsignmentController::class, 'checkout'])->name('property-for-sale.checkout')->whereNumber('id');
 Route::post('/property-for-sale/{id}/book', [\App\Http\Controllers\SaleBookingController::class, 'store'])
     ->name('property-for-sale.book')->whereNumber('id')->middleware(['auth', 'role:user', 'verified']);
-// "Masuk untuk Booking": the auth middleware sends guests to login, then back to the property.
-Route::get('/property-for-sale/{id}/book', fn (int $id) => redirect()->route('property-for-sale.show', $id))
+// "Masuk & Bayar": the auth middleware sends guests to login, then back to the checkout.
+Route::get('/property-for-sale/{id}/book', fn (int $id) => redirect()->route('property-for-sale.checkout', $id))
     ->name('property-for-sale.book.login')->whereNumber('id')->middleware('auth');
 
 Route::middleware('feature:crowdfunding')->group(function () {
